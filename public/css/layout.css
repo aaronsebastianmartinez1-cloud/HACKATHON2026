@@ -1,0 +1,80 @@
+/* TRAMA · estructura responsive (11.1): barra inferior < 640, barra lateral compacta 640–1023, con etiquetas ≥ 1024 */
+.app { min-height: 100dvh; }
+.saltar { position: absolute; left: 8px; top: -60px; z-index: 90; padding: 10px 14px; background: var(--ink); color: var(--paper); }
+.saltar:focus { top: 8px; }
+
+.riel { display: none; }
+.principal { min-width: 0; padding-bottom: calc(var(--tabbar) + var(--safe-b) + 88px); }
+
+.barra-sup {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; gap: 12px;
+  min-height: calc(56px + var(--safe-t)); padding: var(--safe-t) 16px 0;
+  background: var(--paper); border-bottom: 1px solid var(--line);
+}
+.marca { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font: 600 var(--fs-20)/1 var(--f-head); letter-spacing: .24em; }
+.marca svg { width: 30px; height: 30px; }
+.sup-rol { margin-left: auto; font: 500 var(--fs-12)/1.2 var(--f-mono); color: var(--muted); text-align: right; }
+.red { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border: 1px solid var(--ink); font-size: var(--fs-12); }
+
+.vista-c { display: block; max-width: 1120px; margin: 0 auto; padding: 20px 16px; outline: none; }
+
+/* Barra de navegación inferior (móvil) */
+.barra-inf {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+  background: var(--paper); border-top: 1.5px solid var(--ink);
+  padding-bottom: var(--safe-b);
+}
+.barra-inf ul { list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); }
+.barra-inf a {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  height: var(--tabbar); padding: 0 2px; color: var(--muted); text-decoration: none;
+  font-size: 11px; font-weight: 500; line-height: 1.1; text-align: center; hyphens: manual;
+  transition: color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+}
+.barra-inf a:active { transform: scale(.94); }
+.barra-inf svg.i { width: 24px; height: 24px; }
+.barra-inf a[aria-current="page"] { color: var(--ink); }
+.barra-inf a[aria-current="page"]::before { content: ""; position: absolute; top: -1.5px; left: 24%; right: 24%; height: 3px; background: var(--accent); }
+
+/* Tablet: barra lateral compacta */
+@media (min-width: 640px) {
+  .app { display: grid; grid-template-columns: 80px minmax(0, 1fr); }
+  .riel {
+    position: sticky; top: 0; height: 100dvh;
+    display: flex; flex-direction: column; gap: 8px;
+    padding: 18px 12px; background: var(--paper); border-right: 1.5px solid var(--ink);
+  }
+  .riel .marca { justify-content: center; padding: 4px 0 18px; border-bottom: 1px solid var(--line); }
+  .riel .marca span, .nav-i span, .riel-u .riel-txt { display: none; }
+  .riel nav ul { list-style: none; display: flex; flex-direction: column; gap: 4px; margin-top: 10px; }
+  .nav-i {
+    position: relative; display: flex; align-items: center; justify-content: center; gap: 12px;
+    min-height: 48px; padding: 0 12px; color: var(--muted); text-decoration: none; font-weight: 500;
+    transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+  }
+  .nav-i svg.i { width: 24px; height: 24px; }
+  .nav-i:hover { color: var(--ink); background: var(--paper-2); }
+  .nav-i[aria-current="page"] { color: var(--ink); background: var(--paper-2); }
+  .nav-i[aria-current="page"]::before { content: ""; position: absolute; left: -12px; top: 8px; bottom: 8px; width: 3px; background: var(--accent); }
+  .riel-u { margin-top: auto; display: flex; align-items: center; justify-content: center; gap: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .barra-inf, .marca-movil { display: none; }
+  .principal { padding-bottom: 104px; }
+  .vista-c { padding: 28px 32px; }
+}
+
+/* Escritorio: barra lateral con etiquetas */
+@media (min-width: 1024px) {
+  .app { grid-template-columns: var(--rail) minmax(0, 1fr); }
+  .riel { padding: 22px 16px; }
+  .riel .marca { justify-content: flex-start; padding-left: 8px; }
+  .riel .marca span, .nav-i span, .riel-u .riel-txt { display: revert; }
+  .nav-i { justify-content: flex-start; }
+  .nav-i[aria-current="page"]::before { left: -16px; }
+  .riel-u { justify-content: flex-start; }
+  .vista-c { padding: 36px 48px; }
+}
+
+.avatar { width: 36px; height: 36px; display: grid; place-items: center; flex: none; background: var(--ink); color: var(--paper); font: 600 13px/1 var(--f-mono); }
+.riel-u b { display: block; font-size: var(--fs-14); }
+.riel-u small { display: block; font-size: var(--fs-12); color: var(--muted); }

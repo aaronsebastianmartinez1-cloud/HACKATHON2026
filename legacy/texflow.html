@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TexFlow · Control de producción textil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e5e9f0; --sh-d:#c2c8d2; --sh-l:#ffffff;
+  --text:#28303f; --muted:#6a7387; --line:#d3d9e3;
+  --accent:#3a66e8; --accent-2:#5b82ff; --accent-soft:rgba(58,102,232,.12);
+  --ok:#17936a; --ok-soft:rgba(23,147,106,.13);
+  --warn:#c98208; --warn-soft:rgba(201,130,8,.15);
+  --bad:#d14343; --bad-soft:rgba(209,67,67,.13);
+  --r:18px;
+}
+:root[data-theme="dark"]{
+  --bg:#252a33; --sh-d:#1a1e25; --sh-l:#303642;
+  --text:#e3e8f1; --muted:#98a2b6; --line:#373e4b;
+  --accent:#6f93ff; --accent-2:#89a7ff; --accent-soft:rgba(111,147,255,.16);
+  --ok:#3cc792; --ok-soft:rgba(60,199,146,.15);
+  --warn:#f0ad3c; --warn-soft:rgba(240,173,60,.16);
+  --bad:#f06b6b; --bad-soft:rgba(240,107,107,.16);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3,h4{margin:0;font-weight:600;letter-spacing:-.01em}
+small,.muted{color:var(--muted)}
+svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* --- Neumorphism primitives --- */
+.neu{background:var(--bg);border-radius:var(--r);box-shadow:7px 7px 16px var(--sh-d),-7px -7px 16px var(--sh-l)}
+.neu-sm{background:var(--bg);border-radius:12px;box-shadow:4px 4px 9px var(--sh-d),-4px -4px 9px var(--sh-l)}
+.neu-in{background:var(--bg);border-radius:14px;box-shadow:inset 4px 4px 9px var(--sh-d),inset -4px -4px 9px var(--sh-l)}
+
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;cursor:pointer;padding:10px 16px;border-radius:12px;background:var(--bg);font-weight:600;font-size:13px;
+  box-shadow:4px 4px 9px var(--sh-d),-4px -4px 9px var(--sh-l);transition:box-shadow .15s,transform .15s,color .15s}
+.btn:hover{color:var(--accent)}
+.btn:active{box-shadow:inset 3px 3px 7px var(--sh-d),inset -3px -3px 7px var(--sh-l)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:linear-gradient(145deg,var(--accent-2),var(--accent));color:#fff}
+.btn.primary:hover{color:#fff;filter:brightness(1.06)}
+.btn.ok{color:var(--ok)} .btn.bad{color:var(--bad)}
+.btn.sm{padding:7px 11px;font-size:12px;border-radius:10px}
+.btn.icon{padding:9px}
+.btn:focus-visible,.inp:focus-visible,.nav:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.inp{width:100%;border:0;padding:11px 13px;border-radius:12px;background:var(--bg);box-shadow:inset 3px 3px 7px var(--sh-d),inset -3px -3px 7px var(--sh-l);outline:none}
+.inp:focus{box-shadow:inset 3px 3px 7px var(--sh-d),inset -3px -3px 7px var(--sh-l),0 0 0 2px var(--accent-soft)}
+.inp.badv{box-shadow:inset 3px 3px 7px var(--sh-d),inset -3px -3px 7px var(--sh-l),0 0 0 2px var(--bad)}
+.inp:disabled{opacity:.65}
+textarea.inp{resize:vertical;min-height:64px}
+.field{display:flex;flex-direction:column;gap:7px}
+.field>span{font-size:12px;font-weight:600;color:var(--muted)}
+.field em{font-style:normal;font-weight:500;opacity:.8}
+
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.ok{color:var(--ok);background:var(--ok-soft)} .pill.warn{color:var(--warn);background:var(--warn-soft)}
+.pill.bad{color:var(--bad);background:var(--bad-soft)} .pill.acc{color:var(--accent);background:var(--accent-soft)}
+.pill.mut{color:var(--muted);background:rgba(127,137,160,.14)}
+.tag{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:12px;font-weight:600;color:var(--accent)}
+
+.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.wrap{flex-wrap:wrap}.end{justify-content:flex-end}
+.grid{display:grid;gap:22px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px}
+.kpi{padding:18px 20px;display:flex;gap:14px;align-items:center}
+.kpi .ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:var(--accent)}
+.kpi b{font-size:22px;display:block;line-height:1.1}
+.kpi small{font-size:12px}
+.kpi.ok .ico{color:var(--ok)}.kpi.warn .ico{color:var(--warn)}.kpi.bad .ico{color:var(--bad)}
+
+.card{padding:22px}
+.card>h2,.sec-h{font-size:15px;margin-bottom:16px;display:flex;align-items:center;gap:9px}
+.sec-h .cnt{font-size:12px;color:var(--muted);font-weight:500}
+.empty{padding:26px;text-align:center;color:var(--muted);font-size:13px}
+
+/* --- Layout --- */
+.layout{display:grid;grid-template-columns:260px 1fr;gap:28px;padding:24px;min-height:100vh}
+.side{padding:22px 16px;display:flex;flex-direction:column;gap:22px;position:sticky;top:24px;height:calc(100vh - 48px)}
+.brand{display:flex;gap:12px;align-items:center;padding:0 6px}
+.brand .logo{width:44px;height:44px;display:grid;place-items:center;color:var(--accent)}
+.brand .logo svg{width:24px;height:24px}
+.brand b{font-size:17px;display:block}.brand small{font-size:12px}
+.who{display:flex;gap:11px;align-items:center;padding:12px}
+.avatar{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-weight:700;font-size:13px;color:#fff;background:linear-gradient(145deg,var(--accent-2),var(--accent));flex:none}
+.who b{display:block;font-size:13.5px}.who small{font-size:12px}
+nav{display:flex;flex-direction:column;gap:8px}
+.nav{display:flex;align-items:center;gap:11px;border:0;background:transparent;padding:11px 13px;border-radius:12px;cursor:pointer;font-weight:500;color:var(--muted);text-align:left;transition:all .15s}
+.nav:hover{color:var(--text)}
+.nav.on{color:var(--accent);background:var(--bg);box-shadow:inset 3px 3px 7px var(--sh-d),inset -3px -3px 7px var(--sh-l);font-weight:600}
+.nav .bdg{margin-left:auto;background:var(--bad);color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px}
+.side-foot{margin-top:auto;display:flex;gap:10px;justify-content:space-between}
+main{min-width:0;display:flex;flex-direction:column;gap:24px;padding-bottom:30px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;padding-top:6px}
+.top h1{font-size:24px}.top p{margin:4px 0 0;color:var(--muted)}
+.clock{padding:10px 16px;display:flex;gap:10px;align-items:center;font-size:13px;font-weight:500}
+.clock .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px var(--ok-soft)}
+
+/* --- Kanban --- */
+.kanban{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(200px,1fr);gap:16px;overflow-x:auto;padding:8px 8px 18px;margin:-8px}
+.col{padding:14px;display:flex;flex-direction:column;gap:12px;min-height:280px}
+.col-h{display:flex;flex-direction:column;gap:3px;padding:2px 4px 8px;border-bottom:1px solid var(--line)}
+.col-h b{font-size:13px;display:flex;justify-content:space-between}
+.col-h small{font-size:11.5px}
+.chip{padding:12px;cursor:pointer;display:flex;flex-direction:column;gap:6px;border:0;text-align:left;transition:transform .15s}
+.chip:hover{transform:translateY(-2px)}
+.chip .p{font-size:12.5px;font-weight:600;line-height:1.3}
+.chip .m{font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between;gap:6px}
+
+/* --- Steps --- */
+.steps{display:flex;gap:4px;align-items:center}
+.steps i{width:14px;height:6px;border-radius:4px;background:var(--line)}
+.steps i.d{background:var(--ok)}.steps i.c{background:var(--accent)}.steps i.v{background:var(--warn)}
+
+/* --- Tables --- */
+.tbl-wrap{overflow-x:auto;margin:0 -6px;padding:0 6px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600;padding:10px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--accent-soft)}
+
+/* --- Operario --- */
+.proc{display:flex;flex-direction:column;gap:18px;border-left:4px solid var(--accent)}
+.proc h3{font-size:16px;margin-top:4px}
+.timer{padding:10px 16px;font-family:ui-monospace,Consolas,monospace;font-weight:700;font-size:17px;color:var(--accent)}
+.merma{font-size:12.5px;font-weight:600;padding:9px 13px}
+.qitem{padding:14px 16px;display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap}
+.qitem .p{font-weight:600}
+.machines{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.mach{padding:14px;display:flex;flex-direction:column;gap:8px}
+.mach b{font-size:13px}
+.led{width:9px;height:9px;border-radius:50%;display:inline-block}
+.led.operativa{background:var(--ok);box-shadow:0 0 0 4px var(--ok-soft)}
+.led.ocupada{background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.led.mantenimiento{background:var(--warn);box-shadow:0 0 0 4px var(--warn-soft)}
+.led.parada{background:var(--bad);box-shadow:0 0 0 4px var(--bad-soft)}
+
+/* --- Validation --- */
+.vcard{display:flex;flex-direction:column;gap:14px}
+.ptable{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.pcell{padding:12px 14px}
+.pcell small{display:block;font-size:11.5px}
+.pcell b{font-size:16px}
+.pcell.ko b{color:var(--bad)}.pcell.okc b{color:var(--ok)}
+
+/* --- Bars --- */
+.bar{height:12px;border-radius:999px;overflow:hidden;padding:2px}
+.bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--accent-2),var(--accent));transition:width .5s}
+.bar.warn>i{background:var(--warn)}.bar.bad>i{background:var(--bad)}.bar.ok>i{background:var(--ok)}
+.cap{padding:16px 18px;display:grid;grid-template-columns:150px 1fr 120px;gap:16px;align-items:center}
+
+/* --- Login --- */
+.login{min-height:100vh;display:grid;place-items:center;padding:28px 16px}
+.login-box{width:100%;max-width:1000px;display:flex;flex-direction:column;gap:30px}
+.login-head{text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
+.login-head .logo{width:70px;height:70px;display:grid;place-items:center;color:var(--accent)}
+.login-head .logo svg{width:36px;height:36px}
+.login-head h1{font-size:30px}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
+.role{padding:26px;display:flex;flex-direction:column;gap:14px}
+.role .ico{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;color:var(--accent)}
+.role .ico svg{width:26px;height:26px}
+.role h3{font-size:18px}
+.role ul{margin:0;padding-left:18px;color:var(--muted);font-size:13px;display:flex;flex-direction:column;gap:4px}
+.role .btn{margin-top:auto;justify-content:center}
+.flowline{padding:16px 20px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;font-size:12.5px;font-weight:500;color:var(--muted)}
+.flowline span{padding:6px 11px}
+
+/* --- Modal & toast --- */
+.modal{position:fixed;inset:0;background:rgba(20,25,35,.38);backdrop-filter:blur(3px);display:grid;place-items:center;padding:16px;z-index:50}
+.modal.hidden{display:none}
+.mbox{width:100%;max-width:560px;max-height:90vh;overflow:auto;padding:26px;display:flex;flex-direction:column;gap:18px}
+.mbox.wide{max-width:780px}
+.mbox h2{font-size:18px}
+.opt{display:flex;gap:12px;align-items:center;padding:12px 14px;cursor:pointer}
+.opt input{accent-color:var(--accent)}
+.opt.dis{opacity:.45;cursor:not-allowed}
+.tl{display:flex;flex-direction:column;gap:12px}
+.tl-i{padding:13px 15px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}
+.tl-n{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-weight:700;font-size:12px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(120px);padding:12px 20px;z-index:60;font-weight:600;font-size:13px;transition:transform .3s;max-width:calc(100% - 32px)}
+#toast.show{transform:translateX(-50%) translateY(0)}
+#toast.err{color:var(--bad)}
+.seg{display:inline-flex;padding:5px;gap:4px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;padding:7px 13px;border-radius:10px;cursor:pointer;font-weight:600;font-size:12.5px;color:var(--muted)}
+.seg button.on{color:var(--accent);background:var(--bg);box-shadow:3px 3px 7px var(--sh-d),-3px -3px 7px var(--sh-l)}
+
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr;padding:16px;gap:20px}
+  .side{position:static;height:auto;padding:16px;gap:14px}
+  nav{flex-direction:row;overflow-x:auto;padding:4px}
+  .nav{white-space:nowrap}
+  .side-foot{margin-top:0}
+  .cap{grid-template-columns:1fr;gap:8px}
+  .top h1{font-size:20px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true"></div>
+<div id="toast" class="neu"></div>
+
+<script>
+/* ================= Modelo del proceso ================= */
+const STAGES=[
+ {id:'REC',name:'Recepción de materia prima',short:'Recepción',cap:5000,merma:[0,1],
+  params:[{k:'hum',l:'Humedad de fibra',u:'%',min:6,max:8.5},{k:'mic',l:'Micronaire',u:'',min:3.8,max:4.9}],
+  machines:[['B-01','Balanza de plataforma'],['HVI-01','Analizador HVI']]},
+ {id:'HIL',name:'Hilatura',short:'Hilatura',cap:1500,merma:[4,9],
+  params:[{k:'ne',l:'Título del hilo',u:'Ne',min:29.5,max:30.5},{k:'tpi',l:'Torsión',u:'TPI',min:18,max:22}],
+  machines:[['C-01','Carda'],['M-01','Manuar'],['H-01','Continua de anillos'],['H-02','Continua de anillos']]},
+ {id:'TEJ',name:'Tejeduría',short:'Tejeduría',cap:1800,merma:[1,3],
+  params:[{k:'gsm',l:'Densidad',u:'g/m²',min:150,max:170},{k:'rpm',l:'Velocidad',u:'rpm',min:22,max:30}],
+  machines:[['T-01','Circular 30" galga 24'],['T-02','Circular 30" galga 24'],['T-03','Circular 34" galga 20']]},
+ {id:'TIN',name:'Tintorería',short:'Tintorería',cap:1600,merma:[2,5],
+  params:[{k:'temp',l:'Temperatura de baño',u:'°C',min:58,max:62},{k:'ph',l:'pH de fijación',u:'',min:10.5,max:11.5}],
+  machines:[['J-01','Jet overflow 600 kg'],['J-02','Jet overflow 300 kg']]},
+ {id:'ACA',name:'Acabado',short:'Acabado',cap:2000,merma:[1,3],
+  params:[{k:'rama',l:'Temperatura de rama',u:'°C',min:150,max:170},{k:'enc',l:'Encogimiento',u:'%',min:0,max:5}],
+  machines:[['R-01','Rama tensora'],['CP-01','Compactadora']]},
+ {id:'CAL',name:'Control de calidad',short:'Calidad',cap:2500,merma:[0,2],
+  params:[{k:'pts',l:'Defectos /100 m²',u:'pts',min:0,max:28},{k:'sol',l:'Solidez al lavado',u:'grado',min:4,max:5}],
+  machines:[['RV-01','Revisadora de tela'],['LB-01','Laboratorio']]},
+ {id:'CON',name:'Corte y confección',short:'Confección',cap:1200,merma:[8,14],
+  params:[{k:'ef',l:'Eficiencia de línea',u:'%',min:70,max:100},{k:'aud',l:'Defectos en auditoría',u:'%',min:0,max:2.5}],
+  machines:[['CT-01','Cortadora automática'],['L-01','Línea de costura 1'],['L-02','Línea de costura 2']]},
+ {id:'DES',name:'Empaque y despacho',short:'Despacho',cap:4000,merma:[0,0.5],
+  params:[{k:'bul',l:'Bultos',u:'und',min:1,max:999},{k:'pes',l:'Diferencia de peso',u:'%',min:0,max:1}],
+  machines:[['B-02','Balanza de despacho']]}
+];
+const ESTADOS={planificada:['Planificada','mut'],cola:['En cola','acc'],proceso:['En proceso','acc'],validacion:['En validación','warn'],completada:['Completada','ok']};
+const OPERARIOS=['L. Quispe','M. Huamán','R. Flores'];
+const ROLES={
+ operario:{label:'Operario',name:null,ic:'user',desc:'Ejecuta y registra la producción de su puesto de trabajo.',
+   can:['Cola de trabajo de su área','Registro de parámetros y kg','Reporte de incidencias']},
+ supervisor:{label:'Supervisor de turno',name:'A. Torres',ic:'check',desc:'Controla el flujo de planta y valida cada etapa.',
+   can:['Flujo completo de planta','Validación de etapas (calidad)','Incidencias y máquinas']},
+ planeamiento:{label:'Planeamiento',name:'J. Ramírez',ic:'bar',desc:'Programa órdenes según capacidad e inventario.',
+   can:['Cartera de órdenes y riesgos','Creación y liberación de OP','Capacidad e inventario']}
+};
+const TABS={
+ operario:[{id:'puesto',l:'Mi puesto',ic:'play'},{id:'incid',l:'Incidencias',ic:'alert'},{id:'hist',l:'Mis registros',ic:'list'}],
+ supervisor:[{id:'flujo',l:'Flujo de planta',ic:'flow'},{id:'valid',l:'Validaciones',ic:'check'},{id:'incid',l:'Incidencias',ic:'alert'},{id:'maq',l:'Máquinas',ic:'gear'},{id:'bita',l:'Bitácora',ic:'book'}],
+ planeamiento:[{id:'cartera',l:'Cartera de OPs',ic:'list'},{id:'nueva',l:'Nueva orden',ic:'plus'},{id:'capac',l:'Capacidad',ic:'bar'},{id:'inv',l:'Inventario',ic:'box'}]
+};
+const PRODUCTOS=['Jersey 30/1 algodón','Jersey 40/1 algodón pima','Piqué 24/1','Rib 1x1 30/1','French Terry 20/1'];
+const CLIENTES=['Moda Alfa','Urbano Wear','Kids Línea Beta','Sport Andes'];
+const CONSUMO={ALG:1.10,COL:0.02,AUX:0.05}; // por kg de OP
+const DIAS_ETAPA=0.75;
+
+/* ================= Utilidades ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(n,d=1)=>Number(n).toLocaleString('es-PE',{maximumFractionDigits:d});
+const DAY=864e5,H=36e5;
+const isoDay=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fdate=d=>new Date(d+'T00:00:00').toLocaleDateString('es-PE',{day:'2-digit',month:'short'});
+const ftime=t=>new Date(t).toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'});
+const fdt=t=>new Date(t).toLocaleDateString('es-PE',{day:'2-digit',month:'short'})+' '+ftime(t);
+const dur=ms=>{const m=Math.max(0,Math.floor(ms/6e4));return Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m'};
+const turno=()=>{const h=new Date().getHours();return h>=6&&h<14?'Mañana':h>=14&&h<22?'Tarde':'Noche'};
+const mermaPct=(i,o)=>i>0?(i-o)/i*100:0;
+const inRange=(v,p)=>v>=p.min&&v<=p.max;
+const ICONS={
+ spool:'M6 3h12M6 21h12M8 3v18M16 3v18M8 7l8 3M8 11l8 3M8 15l8 3',
+ flow:'M4 6h16M4 12h10M4 18h6',check:'M5 12l5 5L20 7',alert:'M12 3l9.5 17H2.5L12 3zM12 10v4M12 17h.01',
+ gear:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1',
+ list:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',plus:'M12 5v14M5 12h14',bar:'M4 20V10M10 20V4M16 20v-8M22 20H2',
+ box:'M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8',logout:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',
+ moon:'M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z',reset:'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5',play:'M6 4l14 8-14 8V4z',
+ user:'M20 21a8 8 0 0 0-16 0M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',clock:'M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',
+ book:'M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4V4zM4 16a4 4 0 0 1 4-4h12',weight:'M5 21h14l-2-12H7L5 21zM9 9a3 3 0 1 1 6 0',
+ x:'M6 6l12 12M18 6L6 18',send:'M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z',drop:'M12 3s7 7.5 7 12a7 7 0 0 1-14 0c0-4.5 7-12 7-12z'
+};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24"><path d="${ICONS[n]||''}"/></svg>`;
+
+/* ================= Estado ================= */
+const LS='texflow_state_v1',LSS='texflow_session_v1';
+let S,session,drafts={};
+function seed(){
+ const now=Date.now(),day=n=>isoDay(now+n*DAY);
+ const machines=[];STAGES.forEach((s,i)=>s.machines.forEach(([id,n])=>machines.push({id,name:n,stage:i,estado:'operativa'})));
+ machines.find(m=>m.id==='H-02').estado='parada';
+ const mid=p=>+((p.min+p.max)/2).toFixed(1);
+ const build=(o,upto,start)=>{let kg=o.kg,t=start;o.historial=[];
+   for(let i=0;i<upto;i++){const s=STAGES[i],m=(s.merma[0]+s.merma[1])/2,out=+(kg*(1-m/100)).toFixed(1),params={};
+     s.params.forEach(p=>params[p.k]=p.k==='bul'?Math.ceil(kg/25):mid(p));
+     o.historial.push({stage:i,kgIn:kg,kgOut:out,params,operario:OPERARIOS[(i+o.kg)%3],maquina:s.machines[0][0],inicio:t,fin:t+5*H,aprobado:true,validador:'A. Torres',obs:''});
+     kg=out;t+=7*H;}
+   o.kgActual=kg;return o;};
+ const mk=(id,producto,cliente,kg,prioridad,due,stage,estado,ago)=>build({id,producto,cliente,kg,prioridad,entrega:day(due),stage,estado,actual:null,reproceso:false,creada:now-ago*DAY},Math.max(stage,0),now-ago*DAY);
+ const ops=[
+  mk('OP-1201','Jersey 30/1 algodón — Azul marino','Moda Alfa',1200,'Alta',4,2,'proceso',2),
+  mk('OP-1202','Piqué 24/1 — Blanco óptico','Urbano Wear',800,'Media',6,3,'validacion',3),
+  mk('OP-1203','Rib 1x1 30/1 — Negro','Kids Línea Beta',500,'Alta',2,4,'cola',3),
+  mk('OP-1204','French Terry 20/1 — Gris jaspe','Moda Alfa',1500,'Media',9,1,'cola',1),
+  mk('OP-1205','Jersey 40/1 algodón pima — Rojo','Urbano Wear',650,'Baja',12,-1,'planificada',0),
+  mk('OP-1206','Jersey 30/1 algodón — Blanco','Kids Línea Beta',900,'Media',-1,8,'completada',6),
+  mk('OP-1207','Piqué 24/1 — Verde botella','Sport Andes',700,'Alta',1,5,'validacion',4),
+  mk('OP-1208','Rib 1x1 30/1 — Blanco','Urbano Wear',400,'Media',5,6,'proceso',5),
+  mk('OP-1209','French Terry 20/1 — Azul acero','Sport Andes',1000,'Alta',8,0,'cola',0)
+ ];
+ const g=id=>ops.find(o=>o.id===id);
+ g('OP-1206').completada=now-1.5*DAY;
+ g('OP-1201').actual={stage:2,kgIn:g('OP-1201').kgActual,operario:'L. Quispe',maquina:'T-01',inicio:now-2*H};
+ g('OP-1208').actual={stage:6,kgIn:g('OP-1208').kgActual,operario:'M. Huamán',maquina:'L-01',inicio:now-3.2*H};
+ const a2=g('OP-1202');a2.actual={stage:3,kgIn:a2.kgActual,kgOut:+(a2.kgActual*0.965).toFixed(1),params:{temp:60.4,ph:11.8},operario:'R. Flores',maquina:'J-01',inicio:now-6*H,fin:now-.6*H,obs:'pH elevado al final del ciclo de fijación.'};
+ const a7=g('OP-1207');a7.actual={stage:5,kgIn:a7.kgActual,kgOut:+(a7.kgActual*0.99).toFixed(1),params:{pts:16,sol:4.5},operario:'M. Huamán',maquina:'RV-01',inicio:now-3*H,fin:now-.3*H,obs:''};
+ return {seq:1210,incSeq:32,machines,ops,
+  incidents:[{id:'INC-031',maquina:'H-02',stage:1,tipo:'Mecánica',sev:'Alta',desc:'Rotura de correa del tren de estiraje; máquina detenida.',por:'R. Flores',fecha:now-3*H,estado:'abierta',op:null}],
+  inventory:[{id:'ALG',name:'Fibra de algodón',unit:'kg',qty:6200,min:3000},{id:'COL',name:'Colorante reactivo',unit:'kg',qty:160,min:100},{id:'AUX',name:'Auxiliares químicos',unit:'L',qty:420,min:250},{id:'EMP',name:'Material de empaque',unit:'und',qty:380,min:300}],
+  log:[{t:now-3*H,who:'R. Flores',msg:'Reportó incidencia INC-031 en H-02 (Mecánica)'},{t:now-2*H,who:'L. Quispe',msg:'Inició Tejeduría de OP-1201 en T-01'},{t:now-.6*H,who:'R. Flores',msg:'Envió OP-1202 (Tintorería) a validación'},{t:now-.3*H,who:'M. Huamán',msg:'Envió OP-1207 (Calidad) a validación'}]};
+}
+function load(){try{const r=localStorage.getItem(LS);S=r?JSON.parse(r):seed()}catch(e){S=seed()}
+ try{session=JSON.parse(localStorage.getItem(LSS))||{}}catch(e){session={}}
+ try{const t=localStorage.getItem('texflow_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}}
+function save(){try{localStorage.setItem(LS,JSON.stringify(S));localStorage.setItem(LSS,JSON.stringify(session))}catch(e){}}
+function log(msg){S.log.unshift({t:Date.now(),who:session.user,msg});S.log=S.log.slice(0,200)}
+function toast(msg,err){const t=$('#toast');t.textContent=msg;t.className='neu show'+(err?' err':'');clearTimeout(t._h);t._h=setTimeout(()=>t.className='neu',2600)}
+
+/* ================= Derivados ================= */
+const opById=id=>S.ops.find(o=>o.id===id);
+const machState=m=>m.estado!=='operativa'?m.estado:(S.ops.some(o=>o.estado==='proceso'&&o.actual&&o.actual.maquina===m.id)?'ocupada':'operativa');
+const machLabel={operativa:'Disponible',ocupada:'Produciendo',mantenimiento:'Mantenimiento',parada:'Parada'};
+const stageOps=i=>S.ops.filter(o=>o.stage===i&&o.estado!=='completada');
+const effCap=i=>{const ms=S.machines.filter(m=>m.stage===i);const up=ms.filter(m=>m.estado==='operativa').length;return STAGES[i].cap*(ms.length?up/ms.length:0)};
+function risk(o){
+ if(o.estado==='completada'){const late=o.completada&&isoDay(o.completada)>o.entrega;return late?['Entregada tarde','warn']:['Entregada a tiempo','ok']}
+ const days=(new Date(o.entrega+'T23:59:59')-Date.now())/DAY;
+ const rem=(8-Math.max(o.stage,0))*DIAS_ETAPA;
+ if(days<0)return['Atrasada','bad'];if(days<rem)return['En riesgo','warn'];return['A tiempo','ok'];
+}
+const priRank={Alta:0,Media:1,Baja:2};
+const sortQ=(a,b)=>priRank[a.prioridad]-priRank[b.prioridad]||a.entrega.localeCompare(b.entrega);
+const pill=(t,c)=>`<span class="pill ${c}">${esc(t)}</span>`;
+const estPill=o=>pill(ESTADOS[o.estado][0],ESTADOS[o.estado][1]);
+const priPill=p=>pill(p,p==='Alta'?'bad':p==='Media'?'warn':'mut');
+function steps(o){return `<div class="steps" title="${o.stage<0?'Sin liberar':o.stage>=8?'Completada':STAGES[o.stage].short}">${STAGES.map((s,i)=>`<i class="${i<o.stage?'d':i===o.stage?(o.estado==='validacion'?'v':'c'):''}"></i>`).join('')}</div>`}
+const kpi=(icn,val,lbl,cls='')=>`<div class="kpi neu ${cls}"><div class="ico neu-in">${ic(icn)}</div><div><b>${val}</b><small>${lbl}</small></div></div>`;
+function invNeed(kg){return {ALG:kg*CONSUMO.ALG,COL:kg*CONSUMO.COL,AUX:kg*CONSUMO.AUX,EMP:Math.ceil(kg/25)}}
+
+/* ================= Render ================= */
+function render(){
+ if(!session.role){$('#app').innerHTML=vLogin();return}
+ const views={operario:{puesto:vOpPuesto,incid:vOpIncid,hist:vOpHist},supervisor:{flujo:vSupFlujo,valid:vSupValid,incid:vSupIncid,maq:vSupMaq,bita:vSupBita},planeamiento:{cartera:vPlanCartera,nueva:vPlanNueva,capac:vPlanCapac,inv:vPlanInv}};
+ const v=views[session.role][session.tab]||Object.values(views[session.role])[0];
+ const [title,sub,body]=v();
+ $('#app').innerHTML=shell(title,sub,body);
+ bindLive();
+}
+function shell(title,sub,body){
+ const r=ROLES[session.role],ini=session.user.replace(/[^A-ZÁÉÍÓÚÑ]/g,'').slice(0,2);
+ const bdg={valid:S.ops.filter(o=>o.estado==='validacion').length,incid:S.incidents.filter(i=>i.estado==='abierta'&&(session.role!=='operario'||i.stage===session.area)).length};
+ return `<div class="layout">
+ <aside class="side neu">
+  <div class="brand"><div class="logo neu-in">${ic('spool')}</div><div><b>TexFlow</b><small>Control de planta textil</small></div></div>
+  <div class="who neu-in"><div class="avatar">${esc(ini)}</div><div><b>${esc(session.user)}</b><small>${r.label}${session.role==='operario'?' · '+STAGES[session.area].short:''}</small></div></div>
+  <nav>${TABS[session.role].map(t=>`<button class="nav ${t.id===session.tab?'on':''}" data-act="tab" data-tab="${t.id}">${ic(t.ic)}<span>${t.l}</span>${bdg[t.id]&&session.role!=='planeamiento'?`<span class="bdg">${bdg[t.id]}</span>`:''}</button>`).join('')}</nav>
+  <div class="side-foot">
+   <button class="btn icon" data-act="theme" title="Cambiar tema" aria-label="Cambiar tema">${ic('moon')}</button>
+   <button class="btn icon" data-act="reset" title="Restablecer datos de demostración" aria-label="Restablecer datos">${ic('reset')}</button>
+   <button class="btn" data-act="logout">${ic('logout')}Salir</button>
+  </div>
+ </aside>
+ <main>
+  <header class="top"><div><h1>${title}</h1><p>${sub}</p></div>
+   <div class="clock neu"><span class="dot"></span>Turno ${turno()} · ${new Date().toLocaleDateString('es-PE',{weekday:'short',day:'2-digit',month:'short'})}</div></header>
+  ${body}
+ </main></div>`;
+}
+
+/* ---------- Login ---------- */
+function vLogin(){
+ return `<div class="login"><div class="login-box">
+  <div class="login-head"><div class="logo neu">${ic('spool')}</div><h1>TexFlow</h1><p class="muted" style="margin:0">Sistema de control de producción textil · selecciona tu perfil para ingresar</p></div>
+  <div class="flowline neu-in">${STAGES.map((s,i)=>`<span>${i+1}. ${s.short}</span>${i<7?'→':''}`).join('')}</div>
+  <div class="roles">${Object.entries(ROLES).map(([k,r])=>`
+   <div class="role neu">
+    <div class="ico neu-in">${ic(r.ic)}</div>
+    <div><h3>${r.label}</h3><small>${r.desc}</small></div>
+    <ul>${r.can.map(c=>`<li>${c}</li>`).join('')}</ul>
+    ${k==='operario'?`<div class="g2" style="grid-template-columns:1fr 1fr">
+      <label class="field"><span>Operario</span><select class="inp" id="lg-name">${OPERARIOS.map(o=>`<option>${o}</option>`).join('')}</select></label>
+      <label class="field"><span>Puesto</span><select class="inp" id="lg-area">${STAGES.map((s,i)=>`<option value="${i}" ${i===2?'selected':''}>${s.short}</option>`).join('')}</select></label></div>`
+     :`<div class="row muted" style="font-size:13px">${ic('user')} ${r.name}</div>`}
+    <button class="btn primary" data-act="login" data-role="${k}">Ingresar como ${r.label.split(' ')[0].toLowerCase()}</button>
+   </div>`).join('')}</div>
+ </div></div>`;
+}
+
+/* ---------- Operario ---------- */
+function val(id,def=''){return drafts[id]!==undefined?drafts[id]:def}
+function procCard(o){
+ const s=STAGES[o.stage],a=o.actual,mine=a.operario===session.user,dis=mine?'':'disabled';
+ const sug=val(`f-${o.id}-kgout`,+(a.kgIn*(1-(s.merma[0]+s.merma[1])/200)).toFixed(1));
+ return `<div class="card neu proc">
+  <div class="row between wrap"><div><span class="tag">${o.id}</span> ${priPill(o.prioridad)} ${o.reproceso?pill('Reproceso','bad'):''}
+    <h3>${esc(o.producto)}</h3><small>Máquina ${a.maquina} · Inicio ${ftime(a.inicio)} · ${esc(a.operario)} · Entrega ${fdate(o.entrega)}</small></div>
+   <div class="timer neu-in" data-start="${a.inicio}">${dur(Date.now()-a.inicio)}</div></div>
+  ${mine?'':`<div class="merma neu-in muted">Esta orden está siendo trabajada por ${esc(a.operario)}. Solo lectura.</div>`}
+  <div class="g2">
+   ${s.params.map(p=>{const id=`f-${o.id}-${p.k}`,v=val(id);return `<label class="field"><span>${p.l} <em>· ${p.min}–${p.max} ${p.u}</em></span><input class="inp" type="number" step="0.1" id="${id}" value="${esc(v)}" data-min="${p.min}" data-max="${p.max}" placeholder="${p.u||'valor'}" ${dis}></label>`}).join('')}
+   <label class="field"><span>Kg de entrada</span><input class="inp" value="${fmt(a.kgIn)}" disabled></label>
+   <label class="field"><span>Kg de salida <em>· merma esperada ${s.merma[0]}–${s.merma[1]}%</em></span><input class="inp" type="number" step="0.1" id="f-${o.id}-kgout" value="${sug}" data-kgin="${a.kgIn}" data-op="${o.id}" data-mm="${s.merma[0]},${s.merma[1]}" ${dis}></label>
+  </div>
+  <div class="merma neu-in" id="ml-${o.id}"></div>
+  <label class="field"><span>Observaciones del turno</span><textarea class="inp" id="f-${o.id}-obs" placeholder="Novedades, ajustes realizados…" ${dis}>${esc(val(`f-${o.id}-obs`))}</textarea></label>
+  ${mine?`<div class="row wrap end"><button class="btn bad" data-act="incident-new" data-op="${o.id}">${ic('alert')}Reportar incidencia</button><button class="btn primary" data-act="finish" data-op="${o.id}">${ic('send')}Finalizar y enviar a validación</button></div>`:''}
+ </div>`;
+}
+function vOpPuesto(){
+ const i=session.area,s=STAGES[i],ops=stageOps(i);
+ const proc=ops.filter(o=>o.estado==='proceso'),cola=ops.filter(o=>o.estado==='cola').sort(sortQ),valid=ops.filter(o=>o.estado==='validacion');
+ const ms=S.machines.filter(m=>m.stage===i),up=ms.filter(m=>m.estado==='operativa').length;
+ const t0=new Date();t0.setHours(0,0,0,0);
+ const kgHoy=S.ops.flatMap(o=>o.historial.concat(o.actual&&o.actual.fin?[o.actual]:[])).filter(r=>r.operario===session.user&&r.fin>=t0).reduce((a,r)=>a+r.kgOut,0);
+ const body=`<div class="kpis">${kpi('list',cola.length,'Órdenes en cola')}${kpi('play',proc.length,'En proceso')}${kpi('clock',valid.length,'Esperando validación','warn')}${kpi('weight',fmt(kgHoy,0)+' kg','Producidos por mí hoy','ok')}</div>
+ <section><h2 class="sec-h">${ic('play')} Trabajo en curso <span class="cnt">${proc.length}</span></h2>
+  <div class="grid">${proc.length?proc.map(procCard).join(''):`<div class="neu-in empty">No hay órdenes en proceso. Inicia una desde la cola de trabajo.</div>`}</div></section>
+ <section class="card neu"><h2>${ic('list')} Cola de trabajo · ${s.short} <span class="cnt">ordenada por prioridad y fecha de entrega</span></h2>
+  <div class="grid" style="gap:14px">${cola.length?cola.map(o=>{const rk=risk(o);return `<div class="qitem neu-sm">
+   <div><div class="row wrap"><span class="tag">${o.id}</span>${priPill(o.prioridad)}${o.reproceso?pill('Reproceso','bad'):''}${pill(rk[0],rk[1])}</div>
+   <div class="p" style="margin-top:6px">${esc(o.producto)}</div><small>${fmt(o.kgActual)} kg disponibles · Entrega ${fdate(o.entrega)}</small></div>
+   <button class="btn primary sm" data-act="start" data-op="${o.id}">${ic('play')}Iniciar</button></div>`}).join(''):`<div class="neu-in empty">Sin órdenes en cola para ${s.short}.</div>`}</div></section>
+ ${valid.length?`<section class="card neu"><h2>${ic('clock')} Enviadas a validación</h2><div class="grid" style="gap:12px">${valid.map(o=>`<div class="qitem neu-in"><div><span class="tag">${o.id}</span> <b>${esc(o.producto)}</b><br><small>${fmt(o.actual.kgOut)} kg · enviada ${ftime(o.actual.fin)} por ${esc(o.actual.operario)}</small></div>${pill('Esperando supervisor','warn')}</div>`).join('')}</div></section>`:''}
+ <section class="card neu"><h2>${ic('gear')} Máquinas del área <span class="cnt">${up}/${ms.length} habilitadas</span></h2><div class="machines">${ms.map(m=>machCard(m,false)).join('')}</div></section>`;
+ return [`Mi puesto · ${s.name}`,'Registra parámetros de proceso y producción. Cada etapa finalizada pasa a validación del supervisor.',body];
+}
+function machCard(m,ctrl){
+ const st=machState(m),op=S.ops.find(o=>o.estado==='proceso'&&o.actual&&o.actual.maquina===m.id);
+ return `<div class="mach neu-sm"><div class="row between"><b>${m.id}</b><span class="row" style="gap:7px;font-size:12px"><i class="led ${st}"></i>${machLabel[st]}</span></div>
+  <small>${esc(m.name)}</small>${op?`<small>▸ ${op.id} · ${esc(op.actual.operario)}</small>`:''}
+  ${ctrl?(m.estado==='parada'?`<small style="color:var(--bad)">Resolver incidencia para habilitar</small>`:
+   `<button class="btn sm" data-act="maq-toggle" data-m="${m.id}" ${st==='ocupada'?'disabled title="En producción"':''}>${m.estado==='mantenimiento'?'Habilitar':'Enviar a mantenimiento'}</button>`):''}</div>`;
+}
+function incRow(n,ctrl){
+ const sev={Alta:'bad',Media:'warn',Baja:'mut'}[n.sev];
+ return `<div class="qitem neu-sm"><div style="flex:1;min-width:220px">
+  <div class="row wrap"><span class="tag">${n.id}</span>${pill(n.tipo,'acc')}${pill('Severidad '+n.sev,sev)}${n.estado==='abierta'?pill('Abierta','bad'):pill('Resuelta','ok')}</div>
+  <div style="margin:7px 0 3px;font-weight:500">${esc(n.desc)}</div>
+  <small>${STAGES[n.stage].short} · ${n.maquina||'—'}${n.op?' · '+n.op:''} · ${esc(n.por)} · ${fdt(n.fecha)}</small>
+  ${n.resolucion?`<div style="margin-top:6px;font-size:12.5px;color:var(--ok)">✓ ${esc(n.resolucion)} — ${esc(n.resueltaPor)}</div>`:''}</div>
+  ${ctrl&&n.estado==='abierta'?`<button class="btn ok sm" data-act="resolve" data-inc="${n.id}">${ic('check')}Resolver</button>`:''}</div>`;
+}
+function vOpIncid(){
+ const list=S.incidents.filter(n=>n.stage===session.area).sort((a,b)=>(a.estado>b.estado?1:-1)||b.fecha-a.fecha);
+ return ['Incidencias del área',`Reporta fallas de máquina, material, calidad o seguridad en ${STAGES[session.area].short}.`,
+ `<div class="row end"><button class="btn primary" data-act="incident-new">${ic('plus')}Reportar incidencia</button></div>
+  <section class="card neu"><h2>${ic('alert')} Historial del área</h2><div class="grid" style="gap:14px">${list.length?list.map(n=>incRow(n,false)).join(''):'<div class="neu-in empty">Sin incidencias registradas.</div>'}</div></section>`];
+}
+function vOpHist(){
+ const recs=[];S.ops.forEach(o=>{o.historial.forEach(r=>recs.push({...r,op:o,st:r.aprobado?['Aprobada','ok']:['Rechazada','bad']}));if(o.actual&&o.actual.fin)recs.push({...o.actual,op:o,st:['En validación','warn']})});
+ const mine=recs.filter(r=>r.operario===session.user).sort((a,b)=>b.fin-a.fin);
+ return ['Mis registros','Etapas que finalizaste y el resultado de su validación.',
+ `<section class="card neu"><div class="tbl-wrap"><table><thead><tr><th>Fecha</th><th>OP</th><th>Etapa</th><th>Máquina</th><th>Kg entrada</th><th>Kg salida</th><th>Merma</th><th>Duración</th><th>Estado</th></tr></thead><tbody>
+ ${mine.length?mine.map(r=>`<tr><td>${fdt(r.fin)}</td><td><span class="tag">${r.op.id}</span></td><td>${STAGES[r.stage].short}</td><td>${r.maquina}</td><td>${fmt(r.kgIn)}</td><td>${fmt(r.kgOut)}</td><td>${fmt(mermaPct(r.kgIn,r.kgOut))}%</td><td>${dur(r.fin-r.inicio)}</td><td>${pill(...r.st)}</td></tr>`).join(''):`<tr><td colspan="9" class="empty">Aún no tienes registros.</td></tr>`}
+ </tbody></table></div></section>`];
+}
+
+/* ---------- Supervisor ---------- */
+function vSupFlujo(){
+ const plant=S.ops.filter(o=>o.stage>=0&&o.estado!=='completada');
+ const ms=S.machines,avail=ms.filter(m=>m.estado==='operativa').length;
+ const recs=S.ops.flatMap(o=>o.historial.filter(r=>r.aprobado));
+ const mAvg=recs.length?recs.reduce((a,r)=>a+mermaPct(r.kgIn,r.kgOut),0)/recs.length:0;
+ const openInc=S.incidents.filter(n=>n.estado==='abierta').length,pend=plant.filter(o=>o.estado==='validacion').length;
+ const body=`<div class="kpis">${kpi('flow',plant.length,'Órdenes en planta')}${kpi('check',pend,'Pendientes de validación',pend?'warn':'ok')}${kpi('alert',openInc,'Incidencias abiertas',openInc?'bad':'ok')}${kpi('gear',Math.round(avail/ms.length*100)+'%','Disponibilidad de máquinas',avail/ms.length<.85?'warn':'ok')}${kpi('drop',fmt(mAvg)+'%','Merma promedio por etapa')}</div>
+ <section><h2 class="sec-h">${ic('flow')} Flujo de producción <span class="cnt">clic en una orden para ver su trazabilidad</span></h2>
+ <div class="kanban">${STAGES.map((s,i)=>{const os=stageOps(i).sort(sortQ),kg=os.reduce((a,o)=>a+o.kgActual,0),m=ms.filter(x=>x.stage===i),u=m.filter(x=>x.estado==='operativa').length;
+  return `<div class="col neu"><div class="col-h"><b><span>${i+1}. ${s.short}</span><span class="muted">${os.length}</span></b><small>${fmt(kg,0)} kg · ${u}/${m.length} máquinas</small></div>
+  ${os.map(o=>`<button class="chip neu-sm" data-act="op-detail" data-op="${o.id}"><div class="row between"><span class="tag">${o.id}</span>${estPill(o)}</div><div class="p">${esc(o.producto)}</div><div class="m"><span>${fmt(o.kgActual,0)} kg</span><span>${o.prioridad} · ${fdate(o.entrega)}</span></div>${o.reproceso?pill('Reproceso','bad'):''}</button>`).join('')||'<div class="empty" style="padding:14px 4px">Sin órdenes</div>'}</div>`}).join('')}</div></section>`;
+ return ['Flujo de planta','Visión completa del avance de órdenes por etapa del proceso textil.',body];
+}
+function vSupValid(){
+ const list=S.ops.filter(o=>o.estado==='validacion').sort((a,b)=>a.actual.fin-b.actual.fin);
+ const body=list.length?`<div class="grid">${list.map(o=>{const a=o.actual,s=STAGES[o.stage],mp=mermaPct(a.kgIn,a.kgOut),mOk=mp>=s.merma[0]-.01&&mp<=s.merma[1]+.01;
+  const bad=s.params.filter(p=>!inRange(a.params[p.k],p)).length+(mOk?0:1);
+  return `<div class="card neu vcard"><div class="row between wrap"><div><div class="row wrap"><span class="tag">${o.id}</span>${pill(s.name,'acc')}${priPill(o.prioridad)}${o.reproceso?pill('Reproceso','bad'):''}</div>
+   <h3 style="margin-top:6px">${esc(o.producto)}</h3><small>${esc(a.operario)} · Máquina ${a.maquina} · Duración ${dur(a.fin-a.inicio)} · Enviado ${ftime(a.fin)}</small></div>
+   ${bad?pill(bad+' fuera de especificación','bad'):pill('Dentro de especificación','ok')}</div>
+   <div class="ptable">${s.params.map(p=>{const v=a.params[p.k],ok=inRange(v,p);return `<div class="pcell neu-in ${ok?'okc':'ko'}"><small>${p.l}</small><b>${fmt(v)} ${p.u}</b><small>Rango ${p.min}–${p.max}</small></div>`}).join('')}
+    <div class="pcell neu-in"><small>Kg entrada → salida</small><b>${fmt(a.kgIn,0)} → ${fmt(a.kgOut,0)}</b><small>${fmt(a.kgIn-a.kgOut)} kg de merma</small></div>
+    <div class="pcell neu-in ${mOk?'okc':'ko'}"><small>Merma</small><b>${fmt(mp)}%</b><small>Esperada ${s.merma[0]}–${s.merma[1]}%</small></div></div>
+   ${a.obs?`<div class="merma neu-in">Observación del operario: <span style="font-weight:500">${esc(a.obs)}</span></div>`:''}
+   <div class="row wrap end"><button class="btn sm" data-act="op-detail" data-op="${o.id}">Trazabilidad</button><button class="btn bad" data-act="reject" data-op="${o.id}">${ic('x')}Rechazar · reproceso</button><button class="btn primary" data-act="approve" data-op="${o.id}">${ic('check')}Aprobar ${o.stage<7?'→ '+STAGES[o.stage+1].short:'· cerrar OP'}</button></div></div>`}).join('')}</div>`
+  :`<div class="card neu empty">No hay etapas pendientes de validación.</div>`;
+ return ['Validaciones','Revisa parámetros y merma de cada etapa antes de liberar la orden a la siguiente.',body];
+}
+function vSupIncid(){
+ const list=[...S.incidents].sort((a,b)=>(a.estado===b.estado?0:a.estado==='abierta'?-1:1)||b.fecha-a.fecha);
+ return ['Incidencias','Incidencias reportadas por los operarios. Al resolver, la máquina vuelve a quedar disponible.',
+ `<section class="card neu"><div class="grid" style="gap:14px">${list.length?list.map(n=>incRow(n,true)).join(''):'<div class="neu-in empty">Sin incidencias.</div>'}</div></section>`];
+}
+function vSupMaq(){
+ return ['Máquinas','Estado de los equipos por etapa. Las máquinas en mantenimiento reducen la capacidad efectiva.',
+ STAGES.map((s,i)=>`<section class="card neu"><h2>${i+1}. ${s.name}</h2><div class="machines">${S.machines.filter(m=>m.stage===i).map(m=>machCard(m,true)).join('')}</div></section>`).join('')];
+}
+function vSupBita(){
+ return ['Bitácora','Registro cronológico de las acciones en planta.',
+ `<section class="card neu"><div class="tbl-wrap"><table><thead><tr><th>Hora</th><th>Usuario</th><th>Acción</th></tr></thead><tbody>${S.log.slice(0,80).map(l=>`<tr><td style="white-space:nowrap">${fdt(l.t)}</td><td style="white-space:nowrap">${esc(l.who)}</td><td>${esc(l.msg)}</td></tr>`).join('')}</tbody></table></div></section>`];
+}
+
+/* ---------- Planeamiento ---------- */
+function vPlanCartera(){
+ const f=session.filter||'todas';
+ const act=S.ops.filter(o=>o.estado!=='completada'),comp=S.ops.filter(o=>o.estado==='completada');
+ const enPlanta=act.filter(o=>o.stage>=0),riskN=act.filter(o=>risk(o)[1]!=='ok').length;
+ const onTime=comp.length?Math.round(comp.filter(o=>risk(o)[1]==='ok').length/comp.length*100):100;
+ const list=S.ops.filter(o=>f==='todas'||(f==='plan'&&o.estado==='planificada')||(f==='planta'&&o.stage>=0&&o.estado!=='completada')||(f==='comp'&&o.estado==='completada'))
+  .sort((a,b)=>(a.estado==='completada')-(b.estado==='completada')||a.entrega.localeCompare(b.entrega));
+ const body=`<div class="kpis">${kpi('list',act.length,'Órdenes activas')}${kpi('weight',fmt(enPlanta.reduce((a,o)=>a+o.kgActual,0),0)+' kg','Kg en planta')}${kpi('alert',riskN,'En riesgo o atrasadas',riskN?'warn':'ok')}${kpi('check',onTime+'%','Cumplimiento de entregas','ok')}</div>
+ <section class="card neu"><div class="row between wrap" style="margin-bottom:14px"><h2 class="sec-h" style="margin:0">${ic('list')} Cartera de órdenes de producción</h2>
+  <div class="seg neu-in">${[['todas','Todas'],['plan','Planificadas'],['planta','En planta'],['comp','Completadas']].map(([k,l])=>`<button class="${f===k?'on':''}" data-act="filter" data-f="${k}">${l}</button>`).join('')}</div></div>
+ <div class="tbl-wrap"><table><thead><tr><th>OP</th><th>Producto</th><th>Cliente</th><th>Kg plan / actual</th><th>Entrega</th><th>Avance</th><th>Estado</th><th>Riesgo</th><th></th></tr></thead><tbody>
+ ${list.map(o=>{const rk=risk(o);return `<tr class="click" data-act="op-detail" data-op="${o.id}"><td><span class="tag">${o.id}</span></td><td style="min-width:180px">${esc(o.producto)}<br><small>${priPill(o.prioridad)}</small></td><td>${esc(o.cliente)}</td><td style="white-space:nowrap">${fmt(o.kg,0)} / ${fmt(o.kgActual,0)}</td><td style="white-space:nowrap">${fdate(o.entrega)}</td>
+  <td>${steps(o)}<small>${o.stage<0?'Sin liberar':o.stage>=8?'Despachada':STAGES[o.stage].short}</small></td><td>${estPill(o)}</td><td>${pill(...rk)}</td>
+  <td>${o.estado==='planificada'?`<button class="btn primary sm" data-act="release" data-op="${o.id}">Liberar</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="9" class="empty">Sin órdenes en este filtro.</td></tr>'}
+ </tbody></table></div></section>`;
+ return ['Cartera de órdenes','Seguimiento de órdenes, fechas de entrega y riesgo de atraso.',body];
+}
+function vPlanNueva(){
+ const body=`<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+ <section class="card neu"><h2>${ic('plus')} Nueva orden de producción</h2>
+  <div class="grid" style="gap:16px">
+   <div class="g2"><label class="field"><span>Artículo</span><select class="inp" id="n-prod">${PRODUCTOS.map(p=>`<option>${p}</option>`).join('')}</select></label>
+   <label class="field"><span>Color</span><input class="inp" id="n-color" placeholder="Ej. Azul marino" maxlength="40"></label></div>
+   <div class="g2"><label class="field"><span>Cliente</span><select class="inp" id="n-cli">${CLIENTES.map(p=>`<option>${p}</option>`).join('')}</select></label>
+   <label class="field"><span>Cantidad (kg)</span><input class="inp" type="number" id="n-kg" value="800" min="50" step="10"></label></div>
+   <div class="g2"><label class="field"><span>Fecha de entrega</span><input class="inp" type="date" id="n-due" value="${isoDay(Date.now()+10*DAY)}"></label>
+   <label class="field"><span>Prioridad</span><select class="inp" id="n-pri"><option>Alta</option><option selected>Media</option><option>Baja</option></select></label></div>
+   <label class="opt neu-in"><input type="checkbox" id="n-rel"> Liberar a planta inmediatamente (reserva materia prima)</label>
+   <div class="row end"><button class="btn primary" data-act="create-op">${ic('plus')}Crear orden</button></div>
+  </div></section>
+ <section class="card neu"><h2>${ic('bar')} Factibilidad</h2><div id="estimate"></div></section></div>`;
+ return ['Nueva orden','Crea órdenes con verificación de materia prima y plazo estimado.',body];
+}
+function estimateHTML(){
+ const kg=+($('#n-kg')?.value||0),due=$('#n-due')?.value;
+ const need=invNeed(kg),lead=8*DIAS_ETAPA,days=due?(new Date(due+'T23:59:59')-Date.now())/DAY:0;
+ const load=S.ops.filter(o=>o.estado!=='completada').reduce((a,o)=>a+o.kgActual,0);
+ return `<div class="grid" style="gap:12px">
+  ${S.inventory.map(it=>{const n=need[it.id],ok=it.qty>=n;return `<div class="row between neu-in" style="padding:11px 14px"><span>${it.name}</span><span class="row"><small>${fmt(n,0)} / ${fmt(it.qty,0)} ${it.unit}</small>${ok?pill('OK','ok'):pill('Insuficiente','bad')}</span></div>`}).join('')}
+  <div class="row between neu-in" style="padding:11px 14px"><span>Lead time estimado</span><b>${fmt(lead)} días (${STAGES.length} etapas)</b></div>
+  <div class="row between neu-in" style="padding:11px 14px"><span>Días hasta la entrega</span>${days>=lead?pill(fmt(days)+' días · factible','ok'):days>0?pill(fmt(days)+' días · ajustado','warn'):pill('Fecha inválida','bad')}</div>
+  <div class="row between neu-in" style="padding:11px 14px"><span>Carga total en cartera</span><b>${fmt(load+kg,0)} kg</b></div>
+  <small>Consumos estándar por kg: fibra ×${CONSUMO.ALG}, colorante ${CONSUMO.COL*100}%, auxiliares ${CONSUMO.AUX} L, empaque 1 und / 25 kg.</small></div>`;
+}
+function vPlanCapac(){
+ const body=`<section class="card neu"><h2>${ic('bar')} Carga vs capacidad efectiva por etapa <span class="cnt">capacidad diaria ajustada por máquinas disponibles</span></h2>
+ <div class="grid" style="gap:14px">${STAGES.map((s,i)=>{const os=stageOps(i),kg=os.reduce((a,o)=>a+o.kgActual,0),cap=effCap(i),pct=cap?kg/cap*100:(kg?999:0),cls=pct>100?'bad':pct>75?'warn':'ok';
+  return `<div class="cap neu-sm"><div><b>${i+1}. ${s.short}</b><br><small>${os.length} OP · ${fmt(cap,0)} kg/día</small></div><div class="bar neu-in ${cls}"><i style="width:${Math.min(pct,100)}%"></i></div><div style="text-align:right"><b>${fmt(kg,0)} kg</b><br><small>${pct>=999?'sin capacidad':fmt(pct,0)+'% de un día'}</small></div></div>`}).join('')}</div></section>
+ <section class="card neu"><h2>${ic('clock')} Proyección de entregas</h2><div class="tbl-wrap"><table><thead><tr><th>OP</th><th>Cliente</th><th>Etapa actual</th><th>Etapas restantes</th><th>Días estimados</th><th>Entrega</th><th>Riesgo</th></tr></thead><tbody>
+ ${S.ops.filter(o=>o.estado!=='completada').sort((a,b)=>a.entrega.localeCompare(b.entrega)).map(o=>{const rem=8-Math.max(o.stage,0);return `<tr class="click" data-act="op-detail" data-op="${o.id}"><td><span class="tag">${o.id}</span></td><td>${esc(o.cliente)}</td><td>${o.stage<0?'Sin liberar':STAGES[o.stage].short}</td><td>${rem}</td><td>${fmt(rem*DIAS_ETAPA)}</td><td>${fdate(o.entrega)}</td><td>${pill(...risk(o))}</td></tr>`}).join('')}</tbody></table></div></section>`;
+ return ['Capacidad','Balance de carga por etapa para detectar cuellos de botella.',body];
+}
+function vPlanInv(){
+ const body=`<section class="card neu"><h2>${ic('box')} Inventario de insumos</h2><div class="grid" style="gap:14px">
+ ${S.inventory.map(it=>{const pct=Math.min(it.qty/(it.min*2)*100,100),low=it.qty<it.min;return `<div class="cap neu-sm"><div><b>${it.name}</b><br><small>Mínimo ${fmt(it.min,0)} ${it.unit}</small></div>
+  <div class="bar neu-in ${low?'bad':pct<65?'warn':'ok'}"><i style="width:${pct}%"></i></div>
+  <div class="row end" style="gap:10px"><div style="text-align:right"><b>${fmt(it.qty,0)}</b> <small>${it.unit}</small><br>${low?pill('Reponer','bad'):pill('OK','ok')}</div><button class="btn sm" data-act="restock" data-item="${it.id}">${ic('plus')}</button></div></div>`}).join('')}
+ </div></section>
+ <section class="card neu"><h2>${ic('list')} Requerimiento de órdenes planificadas</h2>${(()=>{const pl=S.ops.filter(o=>o.estado==='planificada');if(!pl.length)return '<div class="neu-in empty">No hay órdenes pendientes de liberar.</div>';
+  const tot={ALG:0,COL:0,AUX:0,EMP:0};pl.forEach(o=>{const n=invNeed(o.kg);for(const k in n)tot[k]+=n[k]});
+  return `<div class="ptable">${S.inventory.map(it=>`<div class="pcell neu-in ${it.qty>=tot[it.id]?'okc':'ko'}"><small>${it.name}</small><b>${fmt(tot[it.id],0)} ${it.unit}</b><small>Stock ${fmt(it.qty,0)}</small></div>`).join('')}</div>`})()}</section>`;
+ return ['Inventario','Stock de insumos y requerimiento para órdenes por liberar.',body];
+}
+
+/* ---------- Detalle OP ---------- */
+function opDetail(o){
+ const cur=o.actual;
+ return `<div class="mbox wide neu"><div class="row between"><div><span class="tag">${o.id}</span> ${estPill(o)} ${priPill(o.prioridad)}<h2 style="margin-top:6px">${esc(o.producto)}</h2></div><button class="btn icon" data-act="modal-close" aria-label="Cerrar">${ic('x')}</button></div>
+ <div class="ptable">
+  <div class="pcell neu-in"><small>Cliente</small><b style="font-size:14px">${esc(o.cliente)}</b></div>
+  <div class="pcell neu-in"><small>Kg planificados</small><b>${fmt(o.kg,0)}</b></div>
+  <div class="pcell neu-in"><small>Kg actuales</small><b>${fmt(o.kgActual,0)}</b><small>Rendimiento ${fmt(o.kgActual/o.kg*100)}%</small></div>
+  <div class="pcell neu-in"><small>Entrega</small><b style="font-size:14px">${fdate(o.entrega)}</b><small>${risk(o)[0]}</small></div></div>
+ ${steps(o)}
+ <h3 style="font-size:14px">Trazabilidad por etapa</h3>
+ <div class="tl">${o.historial.map(r=>tlItem(r,r.aprobado?'ok':'bad',r.aprobado?'Aprobada':'Rechazada')).join('')}
+  ${cur?tlItem({...cur,kgOut:cur.kgOut},o.estado==='validacion'?'warn':'acc',o.estado==='validacion'?'En validación':'En proceso'):''}
+  ${!o.historial.length&&!cur?'<div class="neu-in empty">Sin registros de producción todavía.</div>':''}</div></div>`;
+}
+function tlItem(r,c,l){
+ const s=STAGES[r.stage];
+ return `<div class="tl-i neu-sm"><div class="tl-n neu-in" style="color:var(--${c==='acc'?'accent':c})">${r.stage+1}</div>
+ <div><b>${s.short}</b> <small>· ${esc(r.operario)} · ${r.maquina}${r.fin?' · '+fdt(r.fin):' · desde '+ftime(r.inicio)}</small><br>
+ <small>${r.kgOut!=null?`${fmt(r.kgIn,0)} → ${fmt(r.kgOut,0)} kg (merma ${fmt(mermaPct(r.kgIn,r.kgOut))}%) · `:''}${r.params?s.params.map(p=>`${p.l}: ${fmt(r.params[p.k])}${p.u?' '+p.u:''}`).join(' · '):''}</small>
+ ${r.motivo?`<br><small style="color:var(--bad)">Motivo: ${esc(r.motivo)}</small>`:''}</div>${pill(l,c)}</div>`;
+}
+
+/* ================= Acciones ================= */
+function openModal(h){const m=$('#modal');m.innerHTML=h;m.classList.remove('hidden');const f=m.querySelector('input,select,textarea');f&&f.focus()}
+function closeModal(){$('#modal').classList.add('hidden');$('#modal').innerHTML=''}
+function commit(msg){save();render();if(msg)toast(msg)}
+const mHead=t=>`<div class="row between"><h2>${t}</h2><button class="btn icon" data-act="modal-close" aria-label="Cerrar">${ic('x')}</button></div>`;
+
+const A={
+ login(el){const role=el.dataset.role;session={role,tab:TABS[role][0].id,user:role==='operario'?$('#lg-name').value:ROLES[role].name,area:role==='operario'?+$('#lg-area').value:null};commit()},
+ logout(){session={};drafts={};commit()},
+ tab(el){session.tab=el.dataset.tab;commit();window.scrollTo(0,0)},
+ filter(el){session.filter=el.dataset.f;commit()},
+ theme(){const r=document.documentElement,t=r.dataset.theme==='dark'?'light':'dark';r.dataset.theme=t;try{localStorage.setItem('texflow_theme',t)}catch(e){}},
+ reset(){openModal(`<div class="mbox neu">${mHead('Restablecer datos')}<p class="muted" style="margin:0">Se perderán las órdenes, registros e incidencias creadas y se cargarán los datos de demostración.</p><div class="row end"><button class="btn" data-act="modal-close">Cancelar</button><button class="btn primary" data-act="reset-ok">Restablecer</button></div></div>`)},
+ 'reset-ok'(){S=seed();drafts={};closeModal();commit('Datos de demostración restablecidos')},
+ 'modal-close':closeModal,
+ 'op-detail'(el){const o=opById(el.dataset.op);o&&openModal(opDetail(o))},
+
+ start(el){const o=opById(el.dataset.op),ms=S.machines.filter(m=>m.stage===o.stage);
+  openModal(`<div class="mbox neu">${mHead('Iniciar '+o.id)}<p class="muted" style="margin:0">${esc(o.producto)} · ${fmt(o.kgActual)} kg. Selecciona la máquina:</p>
+  <div class="grid" style="gap:10px">${ms.map(m=>{const st=machState(m),ok=st==='operativa';return `<label class="opt neu-sm ${ok?'':'dis'}"><input type="radio" name="mach" value="${m.id}" ${ok?'':'disabled'}><i class="led ${st}"></i><div><b>${m.id}</b> · ${esc(m.name)}<br><small>${machLabel[st]}</small></div></label>`}).join('')}</div>
+  <div class="row end"><button class="btn" data-act="modal-close">Cancelar</button><button class="btn primary" data-act="start-ok" data-op="${o.id}">${ic('play')}Iniciar producción</button></div></div>`)},
+ 'start-ok'(el){const o=opById(el.dataset.op),r=document.querySelector('input[name=mach]:checked');
+  if(!r)return toast('Selecciona una máquina disponible',1);
+  if(o.estado!=='cola')return toast('La orden ya no está en cola',1);
+  o.estado='proceso';o.actual={stage:o.stage,kgIn:o.kgActual,operario:session.user,maquina:r.value,inicio:Date.now()};
+  log(`Inició ${STAGES[o.stage].short} de ${o.id} en ${r.value}`);closeModal();commit(`${o.id} en proceso en ${r.value}`)},
+ finish(el){const o=opById(el.dataset.op),s=STAGES[o.stage],a=o.actual,params={};
+  for(const p of s.params){const v=parseFloat($(`#f-${o.id}-${p.k}`).value);if(isNaN(v))return toast(`Ingresa ${p.l.toLowerCase()}`,1);params[p.k]=v}
+  const out=parseFloat($(`#f-${o.id}-kgout`).value);
+  if(isNaN(out)||out<=0)return toast('Ingresa los kg de salida',1);
+  if(out>a.kgIn)return toast('Los kg de salida no pueden superar los de entrada',1);
+  Object.assign(a,{params,kgOut:+out.toFixed(1),fin:Date.now(),obs:$(`#f-${o.id}-obs`).value.trim()});o.estado='validacion';
+  Object.keys(drafts).forEach(k=>k.startsWith(`f-${o.id}-`)&&delete drafts[k]);
+  log(`Envió ${o.id} (${s.short}, ${fmt(out)} kg) a validación`);commit(`${o.id} enviada a validación del supervisor`)},
+ approve(el){const o=opById(el.dataset.op),a=o.actual,s=STAGES[o.stage];
+  o.historial.push({...a,aprobado:true,validador:session.user});o.kgActual=a.kgOut;o.actual=null;o.reproceso=false;o.stage++;
+  if(o.stage>=STAGES.length){o.estado='completada';o.completada=Date.now();log(`Aprobó despacho y cerró ${o.id}`)}else{o.estado='cola';log(`Aprobó ${s.short} de ${o.id} → ${STAGES[o.stage].short}`)}
+  commit(o.estado==='completada'?`${o.id} completada y despachada`:`${o.id} liberada a ${STAGES[o.stage].short}`)},
+ reject(el){const o=opById(el.dataset.op);openModal(`<div class="mbox neu">${mHead('Rechazar etapa · '+o.id)}<p class="muted" style="margin:0">La orden volverá a la cola de ${STAGES[o.stage].short} marcada como reproceso.</p>
+  <label class="field"><span>Motivo del rechazo</span><textarea class="inp" id="rj-mot" placeholder="Ej. pH fuera de rango, re-teñir lote"></textarea></label>
+  <div class="row end"><button class="btn" data-act="modal-close">Cancelar</button><button class="btn primary" data-act="reject-ok" data-op="${o.id}">Rechazar y enviar a reproceso</button></div></div>`)},
+ 'reject-ok'(el){const o=opById(el.dataset.op),mot=$('#rj-mot').value.trim();if(!mot)return toast('Indica el motivo',1);
+  const a=o.actual;o.historial.push({...a,aprobado:false,motivo:mot,validador:session.user});o.kgActual=a.kgOut;o.actual=null;o.estado='cola';o.reproceso=true;
+  log(`Rechazó ${STAGES[o.stage].short} de ${o.id}: ${mot}`);closeModal();commit(`${o.id} devuelta a reproceso`)},
+
+ 'incident-new'(el){const i=session.area,ms=S.machines.filter(m=>m.stage===i),o=el.dataset.op?opById(el.dataset.op):null;
+  openModal(`<div class="mbox neu">${mHead('Reportar incidencia · '+STAGES[i].short)}
+  <div class="g2"><label class="field"><span>Tipo</span><select class="inp" id="in-tipo"><option>Mecánica</option><option>Eléctrica</option><option>Calidad</option><option>Material</option><option>Seguridad</option></select></label>
+  <label class="field"><span>Severidad</span><select class="inp" id="in-sev"><option>Alta</option><option selected>Media</option><option>Baja</option></select></label></div>
+  <label class="field"><span>Máquina</span><select class="inp" id="in-maq"><option value="">— Ninguna —</option>${ms.map(m=>`<option ${o&&o.actual&&o.actual.maquina===m.id?'selected':''}>${m.id}</option>`).join('')}</select></label>
+  <label class="field"><span>Descripción</span><textarea class="inp" id="in-desc" placeholder="¿Qué ocurrió?"></textarea></label>
+  <small>Las fallas mecánicas o eléctricas detienen la máquina hasta que el supervisor las resuelva.</small>
+  <div class="row end"><button class="btn" data-act="modal-close">Cancelar</button><button class="btn primary" data-act="incident-ok" data-op="${o?o.id:''}">${ic('send')}Reportar</button></div></div>`)},
+ 'incident-ok'(el){const desc=$('#in-desc').value.trim();if(!desc)return toast('Describe la incidencia',1);
+  const n={id:'INC-'+String(S.incSeq++).padStart(3,'0'),maquina:$('#in-maq').value||null,stage:session.area,tipo:$('#in-tipo').value,sev:$('#in-sev').value,desc,por:session.user,fecha:Date.now(),estado:'abierta',op:el.dataset.op||null};
+  S.incidents.push(n);
+  if(n.maquina&&(n.tipo==='Mecánica'||n.tipo==='Eléctrica'))S.machines.find(m=>m.id===n.maquina).estado='parada';
+  log(`Reportó ${n.id} (${n.tipo}${n.maquina?', '+n.maquina:''})`);closeModal();commit(`${n.id} reportada al supervisor`)},
+ resolve(el){const n=S.incidents.find(x=>x.id===el.dataset.inc);openModal(`<div class="mbox neu">${mHead('Resolver '+n.id)}<p class="muted" style="margin:0">${esc(n.desc)}</p>
+  <label class="field"><span>Acción correctiva</span><textarea class="inp" id="rs-txt" placeholder="Ej. Se reemplazó la correa y se calibró"></textarea></label>
+  <div class="row end"><button class="btn" data-act="modal-close">Cancelar</button><button class="btn primary" data-act="resolve-ok" data-inc="${n.id}">${ic('check')}Marcar como resuelta</button></div></div>`)},
+ 'resolve-ok'(el){const n=S.incidents.find(x=>x.id===el.dataset.inc),t=$('#rs-txt').value.trim();if(!t)return toast('Describe la acción correctiva',1);
+  Object.assign(n,{estado:'resuelta',resolucion:t,resueltaPor:session.user});
+  if(n.maquina){const m=S.machines.find(x=>x.id===n.maquina);if(m.estado==='parada'&&!S.incidents.some(x=>x.estado==='abierta'&&x.maquina===m.id))m.estado='operativa'}
+  log(`Resolvió ${n.id}: ${t}`);closeModal();commit(`${n.id} resuelta`)},
+ 'maq-toggle'(el){const m=S.machines.find(x=>x.id===el.dataset.m);if(machState(m)==='ocupada')return toast('La máquina está produciendo',1);
+  m.estado=m.estado==='mantenimiento'?'operativa':'mantenimiento';log(`${m.id} → ${machLabel[m.estado]}`);commit(`${m.id}: ${machLabel[m.estado]}`)},
+
+ release(el){const o=opById(el.dataset.op),need=invNeed(o.kg);
+  const miss=S.inventory.filter(it=>it.qty<need[it.id]);if(miss.length)return toast('Stock insuficiente: '+miss.map(m=>m.name).join(', '),1);
+  S.inventory.forEach(it=>it.qty=+(it.qty-need[it.id]).toFixed(1));o.stage=0;o.estado='cola';o.kgActual=o.kg;
+  log(`Liberó ${o.id} a planta (${fmt(o.kg,0)} kg)`);commit(`${o.id} liberada a Recepción`)},
+ 'create-op'(){const kg=+$('#n-kg').value,due=$('#n-due').value,color=$('#n-color').value.trim();
+  if(!color)return toast('Indica el color',1);if(!(kg>=50))return toast('Cantidad mínima 50 kg',1);if(!due||due<isoDay(Date.now()))return toast('Fecha de entrega inválida',1);
+  const o={id:'OP-'+S.seq++,producto:`${$('#n-prod').value} — ${color}`,cliente:$('#n-cli').value,kg,kgActual:kg,prioridad:$('#n-pri').value,entrega:due,stage:-1,estado:'planificada',actual:null,reproceso:false,creada:Date.now(),historial:[]};
+  S.ops.push(o);log(`Creó ${o.id} · ${o.producto} · ${fmt(kg,0)} kg`);
+  const rel=$('#n-rel').checked;
+  session.tab='cartera';session.filter='todas';commit(`${o.id} creada como planificada`);
+  if(rel)A.release({dataset:{op:o.id}})},
+ restock(el){const it=S.inventory.find(x=>x.id===el.dataset.item);openModal(`<div class="mbox neu">${mHead('Registrar ingreso · '+it.name)}
+  <label class="field"><span>Cantidad (${it.unit})</span><input class="inp" type="number" id="rs-q" value="${it.min}" min="1"></label>
+  <div class="row end"><button class="btn" data-act="modal-close">Cancelar</button><button class="btn primary" data-act="restock-ok" data-item="${it.id}">Registrar</button></div></div>`)},
+ 'restock-ok'(el){const it=S.inventory.find(x=>x.id===el.dataset.item),q=+$('#rs-q').value;if(!(q>0))return toast('Cantidad inválida',1);
+  it.qty+=q;log(`Ingreso de ${fmt(q,0)} ${it.unit} de ${it.name}`);closeModal();commit('Inventario actualizado')}
+};
+
+document.addEventListener('click',e=>{
+ if(e.target.id==='modal')return closeModal();
+ const el=e.target.closest('[data-act]');if(!el)return;
+ if(el.tagName==='TR'&&e.target.closest('button'))return; // botones dentro de filas
+ const f=A[el.dataset.act];if(f){e.preventDefault();f(el)}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+document.addEventListener('input',e=>{
+ const t=e.target;if(t.id&&t.id.startsWith('f-'))drafts[t.id]=t.value;
+ if(t.dataset.min!==undefined)chkRange(t);
+ if(t.dataset.kgin)mermaLive(t);
+ if(t.id&&t.id.startsWith('n-')&&$('#estimate'))$('#estimate').innerHTML=estimateHTML();
+});
+document.addEventListener('change',e=>{if(e.target.id&&e.target.id.startsWith('n-')&&$('#estimate'))$('#estimate').innerHTML=estimateHTML()});
+function chkRange(t){const v=parseFloat(t.value);t.classList.toggle('badv',t.value!==''&&!(v>=+t.dataset.min&&v<=+t.dataset.max))}
+function mermaLive(t){const kin=+t.dataset.kgin,out=parseFloat(t.value),[a,b]=t.dataset.mm.split(',').map(Number),el=$('#ml-'+t.dataset.op);if(!el)return;
+ if(isNaN(out)){el.textContent='Ingresa los kg de salida';return}
+ const m=mermaPct(kin,out),ok=m>=a&&m<=b;
+ el.innerHTML=`Merma calculada: <span style="color:var(--${ok?'ok':'bad'})">${fmt(m)}% (${fmt(kin-out)} kg)</span> · esperada ${a}–${b}%${ok?'':' — se notificará al supervisor'}`;}
+function bindLive(){document.querySelectorAll('[data-min]').forEach(chkRange);document.querySelectorAll('[data-kgin]').forEach(mermaLive);if($('#estimate'))$('#estimate').innerHTML=estimateHTML()}
+setInterval(()=>document.querySelectorAll('.timer[data-start]').forEach(t=>t.textContent=dur(Date.now()-+t.dataset.start)),15000);
+
+load();render();
+</script>
+</body>
+</html>

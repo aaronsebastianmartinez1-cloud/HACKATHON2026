@@ -1,0 +1,5 @@
+[
+  {"id":"U01","usuario":"operario","nombre":"Rosa Quispe","rol":"operario","area":"costura","turno":"Mañana","activo":true,"sv":0,"clave":{"sal":"9bc26b26bf3031be909c3f11e4482b56","hash":"c810c5dc4a1c637756db032108f3bac296dd694aefe8992aca440a692b28c7c8"}},
+  {"id":"U02","usuario":"supervisor","nombre":"Ana Torres","rol":"supervisor","area":"costura","turno":"Mañana","activo":true,"sv":0,"clave":{"sal":"f30a167e7ee0dcd2858bb993584ace09","hash":"6ef6cf5258afbccb8f47f281e3cc5da865627bcc2758b837bca6605edba67dc7"}},
+  {"id":"U03","usuario":"planeamiento","nombre":"Jorge Ramírez","rol":"planeamiento","area":null,"turno":"Mañana","activo":true,"sv":0,"clave":{"sal":"c642c560c3a0b1211babc049b4cbf6e7","hash":"ffa25c12d37bdb716bc2b76f5cc6892bb2134432cfb8d23513d4192e7899ca5b"}}
+]

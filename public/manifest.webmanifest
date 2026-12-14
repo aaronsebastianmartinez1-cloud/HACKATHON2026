@@ -1,0 +1,24 @@
+{
+  "name": "TRAMA · Textil del Valle",
+  "short_name": "TRAMA",
+  "description": "Sistema de planta de Textil del Valle: procedimientos, incidencias, responsables y fichas de máquina por QR.",
+  "lang": "es",
+  "id": "/",
+  "start_url": "/#/inicio",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FFFFFF",
+  "theme_color": "#B4532A",
+  "categories": ["business", "productivity"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Reportar incidencia", "short_name": "Reportar", "url": "/#/reportes", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Procedimientos", "short_name": "Procedimientos", "url": "/#/procedimientos", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

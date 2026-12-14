@@ -1,0 +1,59 @@
+/* TRAMA · tokens de diseño: paleta TDV en ladrillo y cobre sobre blanco. */
+:root {
+  --ink: #2B1D16;          /* marrón casi negro: texto (16:1 sobre blanco) */
+  --paper: #FFFFFF;
+  --paper-2: #FBF4EF;      /* blanco cálido */
+  --accent: #B4532A;       /* ladrillo: botones y estados activos (AA con texto blanco) */
+  --accent-text: #A3481F;  /* ladrillo oscuro para texto */
+  --copper: #C8743A;       /* cobre: hilo de avance, gráficos, detalles */
+  --brand: #E06418;        /* naranja del logo TDV: solo en la marca */
+  --brand-cream: #E3DFD6;
+  --on-accent: #FFFFFF;
+  --muted: #6F5B50;
+  --line: #EBDDD3;
+  --weave: rgba(180, 83, 42, .045);
+  --shadow: 0 10px 30px rgba(43, 29, 22, .14);
+  --velo: rgba(43, 29, 22, .5);
+
+  --f-head: 'Space Grotesk', system-ui, sans-serif;
+  --f-body: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+
+  /* Escala 12 · 14 · 16 · 20 · 28 · 40 */
+  --fs-12: .75rem; --fs-14: .875rem; --fs-16: 1rem; --fs-20: 1.25rem; --fs-28: 1.75rem; --fs-40: 2.5rem;
+
+  /* Una única curva de aceleración (10.6) */
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --t-fast: 120ms; --t: 250ms; --t-slow: 350ms;
+
+  --r: 6px;                /* esquinas suaves, como los cuadros del logo TDV */
+  --tap: 44px;
+  --rail: 232px;
+  --tabbar: 64px;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  color-scheme: light;
+}
+
+/* Variante oscura: fondo marrón profundo, texto blanco cálido, cobre más luminoso */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) {
+    --ink: #FFF6F0; --paper: #1C1410; --paper-2: #261B16;
+    --accent: #C25A28; --accent-text: #F0A070; --copper: #E08A4E; --muted: #BBA79C; --line: #3A2B23;
+    --weave: rgba(224, 138, 78, .05); --shadow: 0 10px 30px rgba(0, 0, 0, .5);
+    color-scheme: dark;
+  }
+}
+:root[data-tema="oscuro"] {
+  --ink: #FFF6F0; --paper: #1C1410; --paper-2: #261B16;
+  --accent: #C25A28; --accent-text: #F0A070; --copper: #E08A4E; --muted: #BBA79C; --line: #3A2B23;
+  --weave: rgba(224, 138, 78, .05); --shadow: 0 10px 30px rgba(0, 0, 0, .5);
+  color-scheme: dark;
+}
+
+/* Alto contraste (FS07) */
+:root[data-contraste="alto"] { --muted: var(--ink); --line: var(--ink); --weave: transparent; }
+
+/* Tamaño de letra (FS07) */
+:root[data-letra="grande"] { font-size: 112.5%; }
+:root[data-letra="muy-grande"] { font-size: 125%; }

@@ -1,0 +1,16 @@
+[
+  { "codigo": "PD-24860", "producto": "Polo piqué manga corta",       "cantidad": 3200, "etapa": 3, "avanceEtapa": 62, "cliente": "Marca Alfa",    "compromisoDias": 5 },
+  { "codigo": "PD-24861", "producto": "Camiseta jersey pima",         "cantidad": 5000, "etapa": 1, "avanceEtapa": 40, "cliente": "Marca Beta",    "compromisoDias": 9 },
+  { "codigo": "PD-24862", "producto": "Polo rib cuello V",            "cantidad": 1800, "etapa": 2, "avanceEtapa": 75, "cliente": "Marca Gamma",   "compromisoDias": 4 },
+  { "codigo": "PD-24863", "producto": "Sudadera french terry",        "cantidad": 2400, "etapa": 3, "avanceEtapa": 20, "cliente": "Marca Alfa",    "compromisoDias": 3 },
+  { "codigo": "PD-24864", "producto": "Camisa oxford",                "cantidad": 1500, "etapa": 0, "avanceEtapa": 55, "cliente": "Marca Delta",   "compromisoDias": 12 },
+  { "codigo": "PD-24865", "producto": "Polo jersey básico",           "cantidad": 6000, "etapa": 4, "avanceEtapa": 30, "cliente": "Marca Beta",    "compromisoDias": 2 },
+  { "codigo": "PD-24866", "producto": "Leggings algodón elastano",    "cantidad": 2200, "etapa": 1, "avanceEtapa": 85, "cliente": "Marca Épsilon", "compromisoDias": 4 },
+  { "codigo": "PD-24867", "producto": "Body bebé pima",               "cantidad": 4000, "etapa": 3, "avanceEtapa": 90, "cliente": "Marca Gamma",   "compromisoDias": 6 },
+  { "codigo": "PD-24868", "producto": "Vestido jersey",               "cantidad": 900,  "etapa": 5, "avanceEtapa": 50, "cliente": "Marca Delta",   "compromisoDias": 1 },
+  { "codigo": "PD-24869", "producto": "Polo manga larga",             "cantidad": 2600, "etapa": 0, "avanceEtapa": 10, "cliente": "Marca Alfa",    "compromisoDias": 14 },
+  { "codigo": "PD-24870", "producto": "Pijama interlock",             "cantidad": 3100, "etapa": 2, "avanceEtapa": 20, "cliente": "Marca Gamma",   "compromisoDias": 5, "enEspera": true, "motivoEspera": "Falta de entretela en almacén" },
+  { "codigo": "PD-24871", "producto": "Polo piqué deportivo",         "cantidad": 2800, "etapa": 3, "avanceEtapa": 45, "cliente": "Marca Épsilon", "compromisoDias": 7 },
+  { "codigo": "PD-24872", "producto": "Camiseta de tirantes",         "cantidad": 1200, "etapa": 6, "avanceEtapa": 0,  "cliente": "Marca Beta",    "compromisoDias": -2 },
+  { "codigo": "PD-24873", "producto": "Short french terry",           "cantidad": 1700, "etapa": 4, "avanceEtapa": 70, "cliente": "Marca Épsilon", "compromisoDias": 3 }
+]

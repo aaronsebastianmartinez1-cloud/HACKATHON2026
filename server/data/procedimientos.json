@@ -1,0 +1,168 @@
+[
+  { "id": "PR-COS-001", "titulo": "Cambio de aguja en máquina de costura recta", "area": "costura", "version": "2.1", "vigencia": "2026-10-20",
+    "fuente": "Manual de operación de costura MO-COS-01", "estado": "vigente",
+    "palabrasClave": ["aguja", "cambio", "recta", "puntada", "maquina de coser"],
+    "pasos": [
+      { "icono": "power",       "texto": "Apaga la máquina y espera a que el motor se detenga por completo." },
+      { "icono": "herramienta", "texto": "Afloja el tornillo de la barra de aguja con el destornillador." },
+      { "icono": "aguja",       "texto": "Retira la aguja usada sin forzar la barra." },
+      { "icono": "aguja",       "texto": "Inserta la aguja nueva con la ranura larga hacia ti, hasta el tope." },
+      { "icono": "herramienta", "texto": "Ajusta el tornillo y gira el volante a mano una vuelta completa." },
+      { "icono": "check",       "texto": "Cose una muestra en retazo y verifica la puntada antes de continuar." }
+    ],
+    "historial": [{ "version": "2.0", "vigencia": "2025-08-12", "estado": "obsoleto" }] },
+
+  { "id": "PR-COS-002", "titulo": "Ajuste de tensión de hilo en remalladora", "area": "costura", "version": "1.4", "vigencia": "2026-09-02",
+    "fuente": "Manual de operación de costura MO-COS-02", "estado": "vigente",
+    "palabrasClave": ["tension", "hilo", "remalladora", "overlock", "puntada floja", "looper"],
+    "pasos": [
+      { "icono": "power",       "texto": "Detén la máquina y levanta el prensatelas." },
+      { "icono": "carrete",     "texto": "Verifica que cada hilo pase por sus guías y discos de tensión." },
+      { "icono": "herramienta", "texto": "Gira el regulador del looper afectado un cuarto de vuelta." },
+      { "icono": "regla",       "texto": "Cose 10 cm de prueba y revisa la puntada por ambas caras." },
+      { "icono": "check",       "texto": "Repite hasta que la puntada quede pareja y registra el ajuste." }
+    ], "historial": [] },
+
+  { "id": "PR-COS-003", "titulo": "Enhebrado de recubridora (collareta)", "area": "costura", "version": "1.0", "vigencia": "2026-07-15",
+    "fuente": "Manual de operación de costura MO-COS-03", "estado": "vigente",
+    "palabrasClave": ["enhebrar", "enhebrado", "recubridora", "collareta", "hilo", "cadeneta"],
+    "pasos": [
+      { "icono": "power",       "texto": "Apaga la máquina y sube la aguja al punto más alto." },
+      { "icono": "carrete",     "texto": "Coloca los conos en el portaconos siguiendo el diagrama de colores." },
+      { "icono": "aguja",       "texto": "Enhebra primero el looper y luego las agujas, de izquierda a derecha." },
+      { "icono": "herramienta", "texto": "Usa la pinza enhebradora para pasar el hilo por cada aguja." },
+      { "icono": "check",       "texto": "Cose una muestra y confirma que la cadeneta no se suelte." }
+    ], "historial": [] },
+
+  { "id": "PR-TIN-001", "titulo": "Preparación de baño de teñido reactivo", "area": "tintoreria", "version": "3.0", "vigencia": "2026-11-18",
+    "fuente": "Manual de tintorería MT-TIN-01", "estado": "vigente",
+    "palabrasClave": ["baño", "teñido", "tintura", "reactivo", "receta", "colorante", "preparar"],
+    "pasos": [
+      { "icono": "info",        "texto": "Verifica la receta y el lote en la orden de tintura." },
+      { "icono": "escudo",      "texto": "Usa guantes, lentes y mascarilla antes de manipular colorantes." },
+      { "icono": "regla",       "texto": "Pesa colorantes y auxiliares con la balanza calibrada." },
+      { "icono": "gota",        "texto": "Disuelve el colorante en agua a 40 °C y pásalo al tanque de dosificación." },
+      { "icono": "termometro",  "texto": "Programa la curva de temperatura indicada en la receta." },
+      { "icono": "check",       "texto": "Registra pesos, lote y hora de inicio." }
+    ],
+    "historial": [{ "version": "2.3", "vigencia": "2025-11-02", "estado": "obsoleto" }] },
+
+  { "id": "PR-TIN-002", "titulo": "Carga y descarga de máquina jet", "area": "tintoreria", "version": "1.2", "vigencia": "2026-06-30",
+    "fuente": "Manual de tintorería MT-TIN-02", "estado": "vigente",
+    "palabrasClave": ["carga", "descarga", "jet", "tela", "cuerda"],
+    "pasos": [
+      { "icono": "termometro",  "texto": "Confirma que la máquina esté por debajo de 50 °C." },
+      { "icono": "escudo",      "texto": "Verifica que la puerta esté despresurizada antes de abrir." },
+      { "icono": "prenda",      "texto": "Cose los extremos de la cuerda de tela para cerrar el circuito." },
+      { "icono": "herramienta", "texto": "Carga la tela a velocidad baja, sin torsiones." },
+      { "icono": "check",       "texto": "Cierra la puerta, verifica los sellos y registra la carga." }
+    ], "historial": [] },
+
+  { "id": "PR-TIN-003", "titulo": "Medición de pH en baño de tintura", "area": "tintoreria", "version": "1.1", "vigencia": "2026-08-05",
+    "fuente": "Manual de tintorería MT-TIN-03", "estado": "vigente",
+    "palabrasClave": ["ph", "medir", "medicion", "acidez", "alcalinidad", "phmetro"],
+    "pasos": [
+      { "icono": "herramienta", "texto": "Calibra el pHmetro con soluciones buffer 4 y 7." },
+      { "icono": "escudo",      "texto": "Toma la muestra con guantes y un vaso limpio." },
+      { "icono": "termometro",  "texto": "Espera a que la muestra baje a 25 °C." },
+      { "icono": "regla",       "texto": "Sumerge el electrodo y anota el valor estable." },
+      { "icono": "alerta",      "texto": "Si el pH está fuera de rango, avisa al supervisor. No corrijas sin autorización." }
+    ], "historial": [] },
+
+  { "id": "PR-TEJ-001", "titulo": "Cambio de cono de hilo en máquina circular", "area": "tejeduria", "version": "1.3", "vigencia": "2026-09-22",
+    "fuente": "Manual de tejeduría MO-TEJ-01", "estado": "vigente",
+    "palabrasClave": ["cono", "hilo", "circular", "cambio", "fileta", "empalme"],
+    "pasos": [
+      { "icono": "power",       "texto": "Detén la máquina con el botón de parada lenta." },
+      { "icono": "carrete",     "texto": "Retira el cono vacío de la fileta." },
+      { "icono": "carrete",     "texto": "Coloca un cono nuevo del mismo lote y título." },
+      { "icono": "herramienta", "texto": "Empalma con nudo de tejedor y pasa el hilo por el alimentador." },
+      { "icono": "check",       "texto": "Reinicia a baja velocidad y revisa la tela durante una vuelta." }
+    ], "historial": [] },
+
+  { "id": "PR-TEJ-002", "titulo": "Reemplazo de aguja rota en máquina circular", "area": "tejeduria", "version": "1.0", "vigencia": "2026-05-14",
+    "fuente": "Manual de tejeduría MO-TEJ-02", "estado": "vigente",
+    "palabrasClave": ["aguja", "rota", "circular", "agujero", "carrera"],
+    "pasos": [
+      { "icono": "power",       "texto": "Detén la máquina y activa el bloqueo de seguridad." },
+      { "icono": "buscar",      "texto": "Ubica la aguja rota siguiendo la carrera en la tela." },
+      { "icono": "herramienta", "texto": "Abre la leva de acceso y retira la aguja con la pinza." },
+      { "icono": "aguja",       "texto": "Inserta una aguja del mismo calibre y cierra la leva." },
+      { "icono": "check",       "texto": "Gira el cilindro a mano y confirma que la carrera desaparece." }
+    ], "historial": [] },
+
+  { "id": "PR-COR-001", "titulo": "Tendido de tela en mesa de corte", "area": "corte", "version": "2.0", "vigencia": "2026-10-01",
+    "fuente": "Manual de corte MO-COR-01", "estado": "vigente",
+    "palabrasClave": ["tendido", "tela", "mesa", "capas", "extender"],
+    "pasos": [
+      { "icono": "info",   "texto": "Verifica orden, tela y número de capas en la ficha de corte." },
+      { "icono": "prenda", "texto": "Extiende la primera capa alineando el orillo con el borde de la mesa." },
+      { "icono": "regla",  "texto": "Controla largo y tensión: la tela no debe estirarse." },
+      { "icono": "prenda", "texto": "Repite las capas según la ficha." },
+      { "icono": "check",  "texto": "Coloca el marcador y registra el número de capas." }
+    ], "historial": [] },
+
+  { "id": "PR-COR-002", "titulo": "Cambio de cuchilla en cortadora vertical", "area": "corte", "version": "1.1", "vigencia": "2025-06-10",
+    "fuente": "Manual de corte MO-COR-02", "estado": "vigente",
+    "palabrasClave": ["cuchilla", "cortadora", "vertical", "afilar", "cambio"],
+    "pasos": [
+      { "icono": "power",       "texto": "Desconecta la cortadora de la toma eléctrica." },
+      { "icono": "escudo",      "texto": "Usa guante anticorte durante todo el procedimiento." },
+      { "icono": "herramienta", "texto": "Retira la placa frontal y afloja los tornillos de la cuchilla." },
+      { "icono": "tijera",      "texto": "Coloca la cuchilla nueva con el bisel hacia afuera y ajusta." },
+      { "icono": "check",       "texto": "Prueba en retazo antes de cortar producción." }
+    ], "historial": [] },
+
+  { "id": "PR-ACA-001", "titulo": "Planchado y vaporizado de prendas", "area": "acabados", "version": "1.2", "vigencia": "2026-09-10",
+    "fuente": "Manual de acabados MO-ACA-01", "estado": "vigente",
+    "palabrasClave": ["planchado", "plancha", "vapor", "vaporizado", "arruga"],
+    "pasos": [
+      { "icono": "termometro", "texto": "Ajusta la temperatura según la etiqueta de composición." },
+      { "icono": "prenda",     "texto": "Coloca la prenda en la horma sin estirar las costuras." },
+      { "icono": "gota",       "texto": "Aplica vapor de 3 a 5 segundos por zona." },
+      { "icono": "check",      "texto": "Deja enfriar en la mesa antes de doblar." }
+    ], "historial": [] },
+
+  { "id": "PR-ACA-002", "titulo": "Inspección final de calidad (AQL)", "area": "acabados", "version": "1.0", "vigencia": "2026-11-02",
+    "fuente": "Plan de calidad PC-ACA-01", "estado": "vigente",
+    "palabrasClave": ["inspeccion", "calidad", "aql", "muestreo", "defecto", "auditoria"],
+    "pasos": [
+      { "icono": "info",   "texto": "Toma la muestra según la tabla AQL 2.5 del lote." },
+      { "icono": "buscar", "texto": "Revisa medidas, costuras, manchas y etiquetas." },
+      { "icono": "regla",  "texto": "Mide los puntos críticos y compáralos con la ficha." },
+      { "icono": "alerta", "texto": "Si superas los defectos permitidos, separa el lote y avisa a Calidad." },
+      { "icono": "check",  "texto": "Registra el resultado en la hoja de inspección." }
+    ], "historial": [] },
+
+  { "id": "PR-EMP-001", "titulo": "Etiquetado y embolsado por talla", "area": "empaque", "version": "1.1", "vigencia": "2026-08-18",
+    "fuente": "Manual de empaque MO-EMP-01", "estado": "vigente",
+    "palabrasClave": ["etiqueta", "etiquetado", "embolsado", "bolsa", "talla"],
+    "pasos": [
+      { "icono": "etiqueta", "texto": "Verifica que la etiqueta de talla coincida con la prenda." },
+      { "icono": "prenda",   "texto": "Dobla la prenda con la plantilla del cliente." },
+      { "icono": "caja",     "texto": "Embolsa con el código de barras visible." },
+      { "icono": "check",    "texto": "Agrupa por talla y registra cantidades." }
+    ], "historial": [] },
+
+  { "id": "PR-EMP-002", "titulo": "Armado y rotulado de cajas de exportación", "area": "empaque", "version": "1.0", "vigencia": "2026-10-12",
+    "fuente": "Manual de empaque MO-EMP-02", "estado": "vigente",
+    "palabrasClave": ["caja", "rotulo", "rotulado", "exportacion", "armado", "despacho"],
+    "pasos": [
+      { "icono": "caja",     "texto": "Arma la caja y sella el fondo con cinta en H." },
+      { "icono": "prenda",   "texto": "Coloca las bolsas según la distribución por talla." },
+      { "icono": "regla",    "texto": "Pesa la caja y verifica el rango permitido." },
+      { "icono": "etiqueta", "texto": "Pega el rótulo con pedido, número de caja y destino." },
+      { "icono": "check",    "texto": "Escanea el rótulo para registrar la caja." }
+    ], "historial": [] },
+
+  { "id": "PR-SST-001", "titulo": "Bloqueo y etiquetado de energía (LOTO)", "area": "general", "version": "2.0", "vigencia": "2026-12-01",
+    "fuente": "Reglamento interno de SST RI-SST-04", "estado": "vigente",
+    "palabrasClave": ["bloqueo", "etiquetado", "loto", "energia", "seguridad", "candado", "intervenir"],
+    "pasos": [
+      { "icono": "escudo",   "texto": "Avisa al personal del área que la máquina será intervenida." },
+      { "icono": "power",    "texto": "Apaga la máquina y desconecta todas sus fuentes de energía." },
+      { "icono": "etiqueta", "texto": "Coloca tu candado y tarjeta personal en el punto de bloqueo." },
+      { "icono": "buscar",   "texto": "Verifica energía cero intentando arrancar el equipo." },
+      { "icono": "check",    "texto": "Al terminar, retira solo tu candado y avisa antes de energizar." }
+    ], "historial": [] }
+]

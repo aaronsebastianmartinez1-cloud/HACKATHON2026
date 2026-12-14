@@ -1,0 +1,42 @@
+[
+  { "id": "emp_maquina",   "categoria": "empresa", "texto": "¿A quién llamo si falla una máquina?", "roles": ["todos"], "palabras": "falla maquina averia mantenimiento contacto responsable tecnico parada", "tipoIncidencia": "maquina" },
+  { "id": "emp_calidad",   "categoria": "empresa", "texto": "¿Quién atiende un problema de calidad?", "roles": ["todos"], "palabras": "calidad defecto problema responsable analista mancha", "tipoIncidencia": "calidad" },
+  { "id": "emp_prioridad", "categoria": "empresa", "texto": "¿Quién autoriza un cambio de prioridad?", "roles": ["todos"], "palabras": "autoriza cambiar prioridad urgente adelantar responsable" },
+  { "id": "emp_seguridad", "categoria": "empresa", "texto": "¿Con quién consulto sobre seguridad?", "roles": ["todos"], "palabras": "seguridad salud accidente riesgo epp sst responsable contacto", "tipoIncidencia": "seguridad" },
+
+  { "id": "ped_estado",  "categoria": "pedidos", "texto": "Ver estado de un pedido", "roles": ["supervisor", "planeamiento"], "palabras": "estado pedido avance codigo etapa donde", "contactoRestringido": "Planeamiento" },
+  { "id": "ped_hoy",     "categoria": "pedidos", "texto": "¿Qué pedidos tengo hoy en mi área?", "roles": ["supervisor", "planeamiento"], "palabras": "pedidos hoy area lista", "contactoRestringido": "tu supervisor de área" },
+  { "id": "ped_retraso", "categoria": "pedidos", "texto": "¿Hay pedidos con retraso?", "roles": ["planeamiento"], "palabras": "retraso atrasado riesgo demora pedidos", "contactoRestringido": "Planeamiento" },
+
+  { "id": "guia_proc", "categoria": "guia", "texto": "¿Cómo busco un procedimiento?", "roles": ["todos"], "palabras": "buscar procedimiento instructivo guia uso",
+    "respuesta": "Encuentra cualquier procedimiento de tu área en tres pasos.",
+    "pasos": [
+      { "icono": "buscar",   "texto": "Escribe tu pregunta en el buscador del inicio." },
+      { "icono": "etiqueta", "texto": "Toca el procedimiento sugerido." },
+      { "icono": "check",    "texto": "Sigue los pasos y revisa la fuente y la versión." }
+    ],
+    "accion": { "tipo": "ruta", "label": "Llévame ahí", "valor": "#/procedimientos" } },
+  { "id": "guia_pedido", "categoria": "guia", "texto": "¿Cómo consulto un pedido?", "roles": ["supervisor", "planeamiento"], "palabras": "consultar pedido codigo buscar guia",
+    "respuesta": "Consulta un pedido en dos pasos.",
+    "pasos": [
+      { "icono": "carrete", "texto": "Abre Pedidos en la barra de navegación." },
+      { "icono": "qr",      "texto": "Escribe o escanea el código, por ejemplo PD-24860." }
+    ],
+    "accion": { "tipo": "ruta", "label": "Abrir Pedidos", "valor": "#/pedidos" } },
+  { "id": "guia_instalar", "categoria": "guia", "texto": "¿Cómo instalo la app en mi celular?", "roles": ["todos"], "palabras": "instalar app aplicacion celular pantalla inicio",
+    "respuesta": "Instala TRAMA para abrirlo como una app, sin barra del navegador.",
+    "pasos": [
+      { "icono": "celular", "texto": "Android (Chrome): menú del navegador, luego «Instalar aplicación»." },
+      { "icono": "celular", "texto": "iPhone (Safari): botón Compartir, luego «Añadir a pantalla de inicio»." },
+      { "icono": "check",   "texto": "Abre TRAMA desde su icono, como cualquier app." }
+    ],
+    "accion": { "tipo": "instalar", "label": "Instalar ahora" } },
+  { "id": "guia_reportar", "categoria": "guia", "texto": "¿Cómo reporto un problema?", "roles": ["todos"], "palabras": "reportar problema incidencia reporte",
+    "respuesta": "Reporta un problema en tres pasos; TRAMA solo avisa, no detiene máquinas.",
+    "pasos": [
+      { "icono": "persona", "texto": "Abre Responsables y elige el tipo de incidencia." },
+      { "icono": "alerta",  "texto": "Toca «Reportar incidencia» y describe lo ocurrido." },
+      { "icono": "check",   "texto": "TRAMA avisa al responsable (simulado) y te muestra el escalamiento." }
+    ],
+    "accion": { "tipo": "ruta", "label": "Reportar ahora", "valor": "#/responsables?reportar=1" } }
+]

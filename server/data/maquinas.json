@@ -1,0 +1,12 @@
+[
+  { "id": "MQ-TEJ-01", "nombre": "Circular 1 · jersey 30\"", "tipo": "Máquina circular", "area": "tejeduria", "ubicacion": "Nave A · línea 1", "procedimientos": ["PR-TEJ-001", "PR-TEJ-002"] },
+  { "id": "MQ-TEJ-02", "nombre": "Circular 2 · rib 34\"", "tipo": "Máquina circular", "area": "tejeduria", "ubicacion": "Nave A · línea 2", "procedimientos": ["PR-TEJ-001", "PR-TEJ-002"] },
+  { "id": "MQ-TIN-01", "nombre": "Jet 1 · 250 kg", "tipo": "Máquina de teñido jet", "area": "tintoreria", "ubicacion": "Nave B · tanque 1", "procedimientos": ["PR-TIN-002", "PR-TIN-001", "PR-TIN-003"] },
+  { "id": "MQ-TIN-02", "nombre": "Jet 2 · 500 kg", "tipo": "Máquina de teñido jet", "area": "tintoreria", "ubicacion": "Nave B · tanque 2", "procedimientos": ["PR-TIN-002", "PR-TIN-001", "PR-TIN-003"] },
+  { "id": "MQ-COR-01", "nombre": "Cortadora vertical 1", "tipo": "Cortadora de cuchilla vertical", "area": "corte", "ubicacion": "Mesa de corte 1", "procedimientos": ["PR-COR-002", "PR-COR-001"] },
+  { "id": "MQ-COS-01", "nombre": "Recta 1", "tipo": "Máquina de costura recta", "area": "costura", "ubicacion": "Módulo 1 · puesto 1", "procedimientos": ["PR-COS-001"] },
+  { "id": "MQ-COS-04", "nombre": "Remalladora 4", "tipo": "Remalladora (overlock)", "area": "costura", "ubicacion": "Módulo 1 · puesto 4", "procedimientos": ["PR-COS-002"] },
+  { "id": "MQ-COS-07", "nombre": "Recubridora 2", "tipo": "Recubridora (collareta)", "area": "costura", "ubicacion": "Módulo 2 · puesto 7", "procedimientos": ["PR-COS-003"] },
+  { "id": "MQ-ACA-01", "nombre": "Plancha de vapor 1", "tipo": "Plancha con caldero", "area": "acabados", "ubicacion": "Acabados · mesa 1", "procedimientos": ["PR-ACA-001"] },
+  { "id": "MQ-EMP-01", "nombre": "Mesa de empaque 1", "tipo": "Estación de embolsado", "area": "empaque", "ubicacion": "Empaque · estación 1", "procedimientos": ["PR-EMP-001", "PR-EMP-002"] }
+]

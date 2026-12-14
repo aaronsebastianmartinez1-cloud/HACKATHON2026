@@ -1,0 +1,8 @@
+[
+  { "id": "tejeduria",  "nombre": "Tejeduría",  "icono": "telar",  "capacidad": 6000, "vinculadas": ["tintoreria"] },
+  { "id": "tintoreria", "nombre": "Tintorería", "icono": "gota",   "capacidad": 5500, "vinculadas": ["tejeduria", "corte"] },
+  { "id": "corte",      "nombre": "Corte",      "icono": "tijera", "capacidad": 5000, "vinculadas": ["tintoreria", "costura"] },
+  { "id": "costura",    "nombre": "Costura",    "icono": "aguja",  "capacidad": 4200, "vinculadas": ["corte", "acabados"] },
+  { "id": "acabados",   "nombre": "Acabados",   "icono": "prenda", "capacidad": 6000, "vinculadas": ["costura", "empaque"] },
+  { "id": "empaque",    "nombre": "Empaque",    "icono": "caja",   "capacidad": 8000, "vinculadas": ["acabados"] }
+]

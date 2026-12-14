@@ -1,0 +1,7 @@
+{
+  "maquina":   { "etiqueta": "Falla de máquina",               "icono": "herramienta", "responsable": "mantenimiento", "responsableTexto": "técnico de mantenimiento",     "escalamiento": ["C-JMAN", "C-JPLA"] },
+  "calidad":   { "etiqueta": "Problema de calidad",            "icono": "check",       "responsable": "calidad",       "responsableTexto": "analista de calidad",          "escalamiento": ["C-JCAL", "C-JPLA"] },
+  "material":  { "etiqueta": "Material faltante o defectuoso", "icono": "carrete",     "responsable": "C-ALM",         "responsableTexto": "almacén de insumos",           "escalamiento": ["C-PLA", "C-JPLA"] },
+  "seguridad": { "etiqueta": "Seguridad y salud",              "icono": "escudo",      "responsable": "sst",           "responsableTexto": "responsable de SST de turno",  "escalamiento": ["C-JSST", "C-JPLA"] },
+  "otro":      { "etiqueta": "Otro",                           "icono": "info",        "responsable": "supervisor",    "responsableTexto": "supervisor del área",          "escalamiento": ["C-JPLA"] }
+}

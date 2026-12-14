@@ -1,0 +1,115 @@
+/* TRAMA · base: reinicio, tipografía, controles y textura de tela */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background-color: var(--paper);
+  /* Textura de trama y urdimbre, apenas visible (10.1) */
+  background-image:
+    repeating-linear-gradient(0deg, var(--weave) 0 1px, transparent 1px 6px),
+    repeating-linear-gradient(90deg, var(--weave) 0 1px, transparent 1px 6px);
+  color: var(--ink);
+  font: 400 var(--fs-16)/1.4 var(--f-body);
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+}
+h1, h2, h3 { margin: 0; font-family: var(--f-head); font-weight: 600; letter-spacing: -.01em; line-height: 1.15; }
+h1 { font-size: var(--fs-28); }
+h2 { font-size: var(--fs-20); }
+h3 { font-size: var(--fs-16); }
+p { margin: 0; }
+ul, ol { margin: 0; padding: 0; }
+a { color: var(--accent-text); }
+img, svg, video { display: block; max-width: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button, .btn, .nav-i, .barra-inf a { user-select: none; -webkit-user-select: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+svg.i { width: 1.25em; height: 1.25em; fill: currentColor; flex: none; display: inline-block; }
+
+.mono { font-family: var(--f-mono); }
+.muted { color: var(--muted); }
+.eyebrow { font: 500 var(--fs-12)/1.2 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+[hidden] { display: none !important; }
+
+/* Botones (áreas táctiles de 44 px, RNF07) */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: var(--tap); padding: 0 18px;
+  border: 1.5px solid var(--ink); border-radius: 0;
+  background: transparent; color: var(--ink);
+  font-weight: 500; font-size: var(--fs-14); text-decoration: none; white-space: nowrap;
+  transition: transform var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+.btn:hover { background: var(--paper-2); }
+.btn:active { transform: scale(.97); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.primario { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.primario:hover { filter: brightness(1.08); }
+.btn.sutil { border-color: var(--line); }
+.btn.bloque { width: 100%; }
+.btn-icono {
+  display: inline-grid; place-items: center; flex: none;
+  width: var(--tap); height: var(--tap);
+  border: 1.5px solid var(--line); border-radius: 0; background: var(--paper); color: var(--ink);
+  text-decoration: none;
+  transition: transform var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+}
+.btn-icono:hover { border-color: var(--ink); }
+.btn-icono:active { transform: scale(.94); }
+.btn-icono.primario { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn-icono.activo { border-color: var(--accent); color: var(--accent-text); }
+
+/* Campos */
+.campo { display: flex; flex-direction: column; gap: 6px; }
+.campo > span { font-size: var(--fs-14); font-weight: 500; }
+.input {
+  width: 100%; min-height: var(--tap); padding: 10px 12px;
+  border: 1.5px solid var(--line); border-radius: 0; background: var(--paper);
+  transition: border-color var(--t-fast) var(--ease);
+}
+.input:hover { border-color: var(--muted); }
+.input:focus { outline: none; border-color: var(--ink); box-shadow: inset 0 -3px 0 var(--accent); }
+textarea.input { resize: vertical; min-height: 96px; }
+select.input { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%); background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 36px; }
+.input.escuchando { border-color: var(--accent); box-shadow: inset 0 -3px 0 var(--accent); }
+
+/* Marcadores de posición con brillo suave (10.6) */
+.esqueleto { display: flex; flex-direction: column; gap: 12px; }
+.esqueleto i {
+  display: block; height: 72px;
+  background: linear-gradient(100deg, var(--paper-2) 30%, var(--paper) 50%, var(--paper-2) 70%);
+  background-size: 300% 100%;
+  animation: brillo 1.3s linear infinite;
+}
+.esqueleto i:first-child { height: 40px; width: 55%; }
+@keyframes brillo { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+
+/* Splash: el logotipo se teje (10.6, 11.2) */
+#splash {
+  position: fixed; inset: 0; z-index: 100;
+  display: grid; place-items: center; align-content: center; gap: 16px;
+  background: var(--paper);
+  transition: opacity var(--t-slow) var(--ease);
+}
+#splash.fuera { opacity: 0; pointer-events: none; }
+#splash svg { width: 104px; height: 104px; }
+#splash p { font: 600 var(--fs-28)/1 var(--f-head); letter-spacing: .32em; padding-left: .32em; opacity: 0; animation: aparece 400ms 800ms var(--ease) forwards; }
+#splash small { font: 500 var(--fs-12)/1 var(--f-mono); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); opacity: 0; animation: aparece 400ms 1000ms var(--ease) forwards; }
+/* Marca TDV: el círculo aparece y los cinco cuadros se «tejen» uno a uno */
+.marca-tdv circle { fill: var(--brand); }
+.marca-tdv g { fill: var(--brand-cream); }
+#splash .marca-tdv circle { transform-origin: 90px 90px; animation: crece 450ms var(--ease) both; }
+#splash .marca-tdv rect { transform-box: fill-box; transform-origin: center; animation: crece 300ms var(--ease) both; }
+#splash .marca-tdv rect:nth-child(1) { animation-delay: 380ms; }
+#splash .marca-tdv rect:nth-child(2) { animation-delay: 460ms; }
+#splash .marca-tdv rect:nth-child(3) { animation-delay: 540ms; }
+#splash .marca-tdv rect:nth-child(4) { animation-delay: 620ms; }
+#splash .marca-tdv rect:nth-child(5) { animation-delay: 700ms; }
+@keyframes crece { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes tejer { to { stroke-dashoffset: 0; } }
+@keyframes aparece { to { opacity: 1; } }
