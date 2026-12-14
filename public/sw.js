@@ -4,7 +4,7 @@
  *  - Procedimientos: caché con revalidación.
  *  - Pedidos y demás consultas: red primero con respaldo en caché y sello de última actualización.
  */
-const VERSION = 'trama-v4';
+const VERSION = 'trama-v5';
 const SHELL = `${VERSION}-shell`;
 const DATOS = `${VERSION}-datos`;
 const FUENTES = `${VERSION}-fuentes`;

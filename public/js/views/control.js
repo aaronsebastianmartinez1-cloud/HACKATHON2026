@@ -13,7 +13,7 @@ import { session } from '../core/session.js';
 import { ir } from '../core/router.js';
 import { $, esc, fmtFecha, hace, toast } from '../core/dom.js';
 import { icon, logo } from '../ui/icons.js';
-import { qrSvg } from '../ui/qr.js';
+import { etiquetaQr, conectarQr } from './maquinas.js';
 import { etiquetaProc, vacio, estado } from '../ui/components.js';
 
 const ICONOS = ['power', 'herramienta', 'aguja', 'tijera', 'carrete', 'telar', 'prenda', 'etiqueta', 'caja', 'gota',
@@ -258,14 +258,10 @@ async function maquinas(c) {
       <p>Imprime y pega cada etiqueta en su máquina. Al escanearla con la cámara del celular se abre su ficha: procedimientos, bloqueo de energía, a quién llamar y reporte de falla precargado.</p>
       ${/^(localhost|127\.)/.test(location.hostname) ? `<p class="fila-s">Ahora los códigos apuntan a este equipo (${esc(base)}). Para leerlos desde un celular, abre TRAMA con la dirección de red o pública antes de imprimir.</p>` : ''}
       <div class="fila-acciones"><button class="btn primario" type="button" id="imprimir">${icon('doc')} Imprimir etiquetas</button></div></div></div>
-    <ul class="etiquetas-qr">${d.maquinas.map((m) => `<li class="etiqueta-qr">
-      ${qrSvg(`${base}/#/maquina/${m.id}`, { titulo: `Código QR de ${m.nombre}` })}
-      <div><p class="eq-marca">${logo()} TRAMA · TDV</p><p class="eq-nombre">${esc(m.nombre)}</p>
-        <p class="mono">${esc(m.id)}</p><p class="fila-s">${esc(m.areaNombre)} · ${esc(m.ubicacion)}</p>
-        <a class="enlace no-imprimir" href="#/maquina/${esc(m.id)}">Ver ficha</a></div>
-    </li>`).join('')}</ul>
+    <ul class="etiquetas-qr">${d.maquinas.map(etiquetaQr).join('')}</ul>
   </div>`;
   $('#imprimir', c).addEventListener('click', () => print());
+  conectarQr(c, d.maquinas);
 }
 
 /* ---------------- Procedimientos ---------------- */

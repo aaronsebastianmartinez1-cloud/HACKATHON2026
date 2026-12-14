@@ -254,3 +254,17 @@ test('Ficha de máquina QR: procedimientos, responsable y reporte ligado a la m�
   assert.equal(sup.maquinas.length, 10);
   assert.ok((await llamar('/api/maquinas', { token: op })).datos.maquinas.every((m) => m.area === 'costura'));
 });
+
+test('Códigos QR de máquinas: Supervisor y Planeamiento los ven todos, ordenados por el flujo', async () => {
+  const flujo = ['tejeduria', 'tintoreria', 'corte', 'costura', 'acabados', 'empaque'];
+  for (const rol of ['supervisor', 'planeamiento']) {
+    const d = (await llamar('/api/maquinas', { token: await ingresar(rol) })).datos;
+    assert.equal(d.etiquetas, true, `${rol} ve los códigos QR`);
+    assert.equal(d.maquinas.length, 10);
+    const orden = d.maquinas.map((m) => flujo.indexOf(m.area));
+    assert.deepEqual(orden, [...orden].sort((x, y) => x - y), 'agrupadas en el orden del flujo');
+  }
+  const pla = await ingresar('planeamiento');
+  assert.equal((await llamar('/api/maquinas/MQ-EMP-01', { token: pla })).status, 200, 'el QR abre la ficha');
+  assert.equal((await llamar('/api/maquinas', { token: await ingresar('operario') })).datos.etiquetas, false);
+});

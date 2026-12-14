@@ -426,3 +426,12 @@ button.escanear-hero:active { transform: scale(.99); }
   .etiquetas-qr { grid-template-columns: repeat(2, 1fr); gap: 8mm; }
   .etiqueta-qr { box-shadow: none; }
 }
+
+/* ---------- Máquinas › Códigos QR ---------- */
+.qr-grupo { display: grid; gap: 10px; }
+.etiquetas-qr .etiqueta-qr .qr { width: 132px; height: 132px; }
+.eq-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 4px; }
+.eq-acciones .btn { min-height: 36px; padding: 0 10px; color: #2B1D16; border-color: #2B1D16; }
+.qr-ampliado { align-items: center; text-align: center; width: min(100%, 440px); }
+.qr-ampliado .qr { width: min(100%, 340px); height: auto; aspect-ratio: 1; }
+@media print { .seg-pestanas, .qr-grupo .h-sec .muted { display: none !important; } .qr-grupo { break-inside: auto; } }

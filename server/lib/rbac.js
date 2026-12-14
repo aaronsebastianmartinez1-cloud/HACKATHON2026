@@ -26,7 +26,7 @@ const PERMISOS = {
     // Control del sistema
     'control', 'usuarios', 'sistema', 'contenido', 'editar_contenido', 'consultas_gestionar', 'auditoria'
   ],
-  planeamiento: ['pedidos', 'reportar', 'ver_cliente', 'carga_total', 'panel', 'riesgo', 'incidencias_ver', 'consultas_ver']
+  planeamiento: ['pedidos', 'reportar', 'ver_cliente', 'carga_total', 'panel', 'riesgo', 'incidencias_ver', 'consultas_ver', 'maquinas_qr']
 };
 
 const todas = () => db.areas.map((a) => a.id);
