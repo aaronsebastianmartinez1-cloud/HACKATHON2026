@@ -31,13 +31,14 @@ CREATE TABLE IF NOT EXISTS areas (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Áreas vinculadas (autorrelación N:M): un área se vincula con varias.
+-- Sin acciones en cascada: MySQL no las admite en columnas usadas por un CHECK.
 CREATE TABLE IF NOT EXISTS area_vinculada (
   area_id     VARCHAR(20) NOT NULL,
   vinculada_id VARCHAR(20) NOT NULL,
   orden       TINYINT UNSIGNED NOT NULL,
   PRIMARY KEY (area_id, vinculada_id),
-  CONSTRAINT fk_av_area      FOREIGN KEY (area_id)      REFERENCES areas(id) ON UPDATE CASCADE ON DELETE CASCADE,
-  CONSTRAINT fk_av_vinculada FOREIGN KEY (vinculada_id) REFERENCES areas(id) ON UPDATE CASCADE ON DELETE CASCADE,
+  CONSTRAINT fk_av_area      FOREIGN KEY (area_id)      REFERENCES areas(id),
+  CONSTRAINT fk_av_vinculada FOREIGN KEY (vinculada_id) REFERENCES areas(id),
   CONSTRAINT ck_av_distinta  CHECK (area_id <> vinculada_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -99,7 +100,7 @@ CREATE TABLE IF NOT EXISTS tipos_incidencia (
   responsable_texto       VARCHAR(60) NOT NULL,
   orden                   TINYINT UNSIGNED NOT NULL,
   PRIMARY KEY (id),
-  CONSTRAINT fk_tipos_contacto FOREIGN KEY (responsable_contacto_id) REFERENCES contactos(id) ON UPDATE CASCADE,
+  CONSTRAINT fk_tipos_contacto FOREIGN KEY (responsable_contacto_id) REFERENCES contactos(id),
   CONSTRAINT ck_tipos_un_responsable CHECK ((responsable_funcion IS NULL) <> (responsable_contacto_id IS NULL))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

@@ -157,6 +157,7 @@ const clave = (spec, fila) => spec.pk.map((c) => fila[c]).join('\u0001');
 // ---------- conexión ----------
 let pool = null;
 let roles = {};
+let esMariaDB = true; // MySQL 8.0.19+ usa alias de fila en lugar de VALUES()
 const enSql = new Map(); // tabla → Map(clave → JSON de la fila ya escrita)
 
 const config = () => ({
@@ -174,13 +175,21 @@ async function conectar(rolesSistema) {
   const c = config();
   if (!/^\w+$/.test(c.database)) throw new Error('DB_NAME no válido');
   const opciones = { host: c.host, port: c.port, user: c.user, password: c.password, charset: 'utf8mb4', dateStrings: true, timezone: 'Z', connectTimeout: 3000 };
+  // En la nube la red interna puede tardar unos segundos en estar lista: se reintenta.
+  const intentos = Number(process.env.DB_REINTENTOS || 5);
   let admin;
-  try {
-    admin = await mysql.createConnection({ ...opciones, multipleStatements: true });
-  } catch {
-    return false;
+  for (let i = 1; !admin; i++) {
+    try {
+      admin = await mysql.createConnection({ ...opciones, multipleStatements: true });
+    } catch (err) {
+      console.error(`  [SQL] Sin conexión con ${c.host}:${c.port} (${err.code || err.message}) · intento ${i}/${intentos}`);
+      if (i >= intentos) return false;
+      await new Promise((ok) => setTimeout(ok, 2000));
+    }
   }
   try {
+    const [[{ v }]] = await admin.query('SELECT VERSION() AS v');
+    esMariaDB = /mariadb/i.test(v);
     await admin.query(`CREATE DATABASE IF NOT EXISTS \`${c.database}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`);
     await admin.query(`USE \`${c.database}\``);
     await admin.query(fs.readFileSync(ESQUEMA, 'utf8'));
@@ -315,7 +324,7 @@ async function escribir(db) {
         const cols = Object.keys(lote[0]);
         const actualizar = cols.filter((c) => !spec.pk.includes(c));
         await cx.query(
-          `INSERT INTO ${spec.t} (${cols.join(', ')}) VALUES ? ON DUPLICATE KEY UPDATE ${(actualizar.length ? actualizar : spec.pk).map((c) => `${c} = VALUES(${c})`).join(', ')}`,
+          `INSERT INTO ${spec.t} (${cols.join(', ')}) VALUES ?${esMariaDB ? '' : ' AS nuevo'} ON DUPLICATE KEY UPDATE ${(actualizar.length ? actualizar : spec.pk).map((c) => (esMariaDB ? `${c} = VALUES(${c})` : `${c} = nuevo.${c}`)).join(', ')}`,
           [lote.map((f) => cols.map((c) => f[c]))]
         );
       }
