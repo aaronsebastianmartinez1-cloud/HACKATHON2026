@@ -6,8 +6,16 @@
   "scripts": {
     "start": "node server/index.js",
     "iconos": "node tools/generar-iconos.js",
-    "test": "node --test tests/*.test.js",
-    "reset": "node -e \"require('fs').rmSync('server/data/runtime.json',{force:true});console.log('Datos de ejecución borrados')\""
+    "test": "node --test --test-concurrency=1 tests/*.test.js",
+    "reset": "node -e \"require('fs').rmSync('server/data/runtime.json',{force:true});console.log('Datos de ejecución borrados (si usas MySQL: npm run db:reiniciar)')\"",
+    "db:estado": "node tools/db.js estado",
+    "db:reiniciar": "node tools/db.js reiniciar",
+    "db:exportar": "node tools/db.js exportar"
   },
-  "engines": { "node": ">=18" }
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "mysql2": "^3.26.6"
+  }
 }

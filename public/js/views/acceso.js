@@ -15,6 +15,12 @@ const DEMO = [
 export async function render(raiz) {
   document.title = 'Ingresar · TRAMA';
   raiz.innerHTML = `<main class="acceso-p" id="vista" tabindex="-1">
+    <figure class="acceso-foto">
+      <img src="/img/login-costura.jpg" alt="Operaria cosiendo una prenda en una máquina de costura recta de la planta" width="900" height="1458" decoding="async" fetchpriority="high">
+      <figcaption><span class="acceso-foto-linea"></span>Cada puntada, con el procedimiento correcto.<small>Textil del Valle · planta de confección</small></figcaption>
+    </figure>
+
+    <div class="acceso-col">
     <header class="acceso-marca">
       <span class="logo-tdv"><img src="/img/tdv-logo.png" alt="TDV · Textil del Valle" width="800" height="322"></span>
       <h1>TRAMA</h1>
@@ -42,6 +48,7 @@ export async function render(raiz) {
         <span class="mono">${esc(d.usuario)}</span> <span class="muted">/ ${esc(d.clave)}</span></button><small>${esc(d.rol)}</small></li>`).join('')}</ul>
     </details>
     <p class="pie-demo">Prototipo con datos simulados · cada rol ve solo la información que le corresponde · sin conexión a sistemas reales.</p>
+    </div>
   </main>`;
 
   const form = $('#f-login');

@@ -3,7 +3,7 @@
  * Servicio de Pedidos (RF02, FS05, FS09): estado, etapa, avance, hilo por etapas y carga.
  * Los pedidos se generan con fechas relativas al arranque y avanzan solos (simulación).
  */
-const { db, area } = require('../lib/store');
+const { db, area, persistir } = require('../lib/store');
 const { HttpError } = require('../lib/errors');
 const rbac = require('../lib/rbac');
 const audit = require('../lib/audit');
@@ -45,6 +45,7 @@ function iniciar() {
     construirEtapas(p, ahora);
     return p;
   });
+  db.pedidos = pedidos; // estado vivo (se refleja en las tablas pedidos y pedido_etapas)
 }
 
 const restante = (p) => (p.etapa >= N() ? 0 : (N() - p.etapa - p.avanceEtapa / 100) * DURACION_ETAPA);
@@ -195,8 +196,9 @@ function simularAvance() {
     if (p.etapa < N()) Object.assign(p.etapas[p.etapa], { estado: 'en_curso', inicio: iso(ahora) });
   }
   p.ultimaActualizacion = ahora;
+  persistir();
 }
 
 iniciar();
 
-module.exports = { listar, detalle, carga, buscarVisible, vista, fuentePedido, simularAvance, ESTADOS };
+module.exports = { iniciar, listar, detalle, carga, buscarVisible, vista, fuentePedido, simularAvance, ESTADOS };

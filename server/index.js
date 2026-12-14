@@ -9,7 +9,8 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 
-const { db, persistir } = require('./lib/store');
+const store = require('./lib/store');
+const { db, persistir } = store;
 const { HttpError, solicitudInvalida } = require('./lib/errors');
 const rbac = require('./lib/rbac');
 const pedidos = require('./services/pedidos');
@@ -200,14 +201,31 @@ const servidor = http.createServer((req, res) => {
   atenderEstatico(req, res, url);
 });
 
-if (require.main === module) {
+async function arrancar() {
+  let modo;
+  try {
+    modo = await store.iniciar();
+  } catch (err) {
+    console.error(`  [SQL] Error al preparar la base de datos: ${err.message}\n  Se continúa con archivos JSON.`);
+    modo = 'json';
+  }
+  pedidos.iniciar(); // la simulación arranca desde el escenario guardado
+  persistir();
   setInterval(pedidos.simularAvance, 40000).unref();
+  const cerrar = async () => { await store.guardarYa().catch(() => {}); process.exit(0); };
+  process.on('SIGINT', cerrar);
+  process.on('SIGTERM', cerrar);
   servidor.listen(PORT, '0.0.0.0', () => {
     const redes = Object.values(os.networkInterfaces()).flat().filter((i) => i && i.family === 'IPv4' && !i.internal);
     console.log(`\n  TRAMA listo en http://localhost:${PORT}`);
+    console.log(modo.startsWith('mysql')
+      ? `  Datos: MySQL/MariaDB · base «${process.env.DB_NAME || 'trama'}» (${modo === 'mysql' ? 'datos cargados' : 'creada y sembrada'})`
+      : '  Datos: archivos JSON (MySQL no disponible o TRAMA_DB=json)');
     redes.forEach((i) => console.log(`  En la red local: http://${i.address}:${PORT}  (para instalar como PWA en el celular se requiere HTTPS)`));
     console.log('');
   });
 }
+
+if (require.main === module) arrancar();
 
 module.exports = { servidor };

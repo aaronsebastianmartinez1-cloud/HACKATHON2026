@@ -44,7 +44,8 @@ function actualizar(user, { simulacion, asistente, aviso }) {
   if (aviso !== undefined) {
     const texto = String(aviso ?? '').trim();
     if (texto.length > 200) throw solicitudInvalida('El aviso admite hasta 200 caracteres.');
-    db.config.aviso = texto ? { texto, autor: user.nombre, fecha: new Date().toISOString() } : null;
+    db.config.aviso = texto ? { texto, autor: user.nombre, autorId: user.id, fecha: new Date().toISOString() } : null;
+    if (db.config.aviso) { db.avisos.unshift(db.config.aviso); db.avisos.length = Math.min(db.avisos.length, 50); }
     cambios.push(texto ? 'aviso publicado' : 'aviso retirado');
   }
   if (cambios.length) {
@@ -55,6 +56,9 @@ function actualizar(user, { simulacion, asistente, aviso }) {
 }
 
 /** Aviso de turno: visible para todos los roles. */
-const aviso = () => ({ aviso: db.config.aviso });
+const aviso = () => {
+  const a = db.config.aviso;
+  return { aviso: a && { texto: a.texto, autor: a.autor, fecha: a.fecha } };
+};
 
 module.exports = { obtener, actualizar, aviso };

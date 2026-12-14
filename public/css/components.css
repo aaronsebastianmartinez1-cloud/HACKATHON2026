@@ -253,13 +253,27 @@ a.kpi:hover { box-shadow: inset 0 -3px 0 var(--accent); }
 @keyframes sube { from { opacity: 0; transform: translateY(12px); } }
 
 /* ---------- Acceso / inicio de sesión ---------- */
-.acceso-p { min-height: 100dvh; display: grid; align-content: center; gap: 32px; max-width: 980px; margin: 0 auto; padding: calc(24px + var(--safe-t)) 16px calc(24px + var(--safe-b)); }
+.acceso-p { min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 24px; max-width: 1180px; margin: 0 auto; padding: calc(16px + var(--safe-t)) 16px calc(24px + var(--safe-b)); }
+.acceso-col { display: grid; align-content: center; gap: 28px; min-width: 0; }
+/* Foto de planta: franja superior en celular, panel lateral en escritorio. */
+.acceso-foto { position: relative; margin: 0; overflow: hidden; border-radius: var(--r); height: 190px; background: var(--ink); }
+.acceso-foto img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 58%; display: block; }
+.acceso-foto::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(43,29,22,0) 35%, rgba(43,29,22,.88) 100%); }
+.acceso-foto figcaption { position: absolute; left: 18px; right: 18px; bottom: 16px; z-index: 1; color: #FFFFFF; font: 600 var(--fs-16)/1.3 var(--f-head); display: grid; gap: 6px; max-width: 30ch; }
+.acceso-foto figcaption small { font: 400 var(--fs-12)/1.4 var(--f-mono); color: rgba(255,255,255,.78); letter-spacing: .04em; }
+.acceso-foto-linea { display: block; width: 44px; height: 4px; border-radius: 2px; background: var(--copper); }
+@media (min-width: 900px) {
+  .acceso-p { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: center; padding-top: calc(24px + var(--safe-t)); }
+  .acceso-col { order: -1; padding: 24px 0; }
+  .acceso-foto { height: min(820px, calc(100dvh - 48px)); position: sticky; top: 24px; }
+  .acceso-foto figcaption { left: 32px; bottom: 32px; font-size: var(--fs-28); }
+}
 .acceso-marca { display: flex; flex-direction: column; gap: 10px; }
 .logo-tdv { display: inline-flex; align-self: flex-start; padding: 10px 14px; background: #FFFFFF; border-radius: var(--r); }
 .logo-tdv img { width: 168px; height: auto; display: block; }
 .acceso-marca h1 { font-size: var(--fs-40); letter-spacing: .24em; }
 .acceso-marca p { color: var(--muted); max-width: 46ch; }
-.acceso-p > .login, .acceso-p > .demo-cred { width: min(100%, 440px); }
+.acceso-col > .login, .acceso-col > .demo-cred { width: min(100%, 440px); }
 .login .h-sec { display: flex; align-items: center; gap: 8px; }
 .clave-campo { display: flex; gap: 8px; }
 .clave-campo .input { flex: 1; min-width: 0; }

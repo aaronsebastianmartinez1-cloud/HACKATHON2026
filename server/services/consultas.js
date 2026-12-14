@@ -48,6 +48,7 @@ function actualizar(u, id, { estado, nota }) {
   if (estado) c.estado = estado;
   if (nota !== undefined) c.nota = String(nota).slice(0, 300);
   c.atendidaPor = u.nombre;
+  c.atendidaPorId = u.id;
   persistir();
   return { consulta: c };
 }
