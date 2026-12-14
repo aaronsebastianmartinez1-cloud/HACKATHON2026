@@ -174,7 +174,10 @@ async function conectar(rolesSistema) {
   if (!mysql) return false;
   const c = config();
   if (!/^\w+$/.test(c.database)) throw new Error('DB_NAME no válido');
-  const opciones = { host: c.host, port: c.port, user: c.user, password: c.password, charset: 'utf8mb4', dateStrings: true, timezone: 'Z', connectTimeout: 3000 };
+  const opciones = { host: c.host, port: c.port, user: c.user, password: c.password, charset: 'utf8mb4', dateStrings: true, timezone: 'Z', connectTimeout: 3000,
+    // MySQL 8+/9 (caching_sha2_password) sin TLS: pedir la clave pública del servidor.
+    // Solo se activa con DB_CLAVE_PUBLICA=true, pensado para redes privadas (p. ej. Railway).
+    allowPublicKeyRetrieval: process.env.DB_CLAVE_PUBLICA === 'true' };
   // En la nube la red interna puede tardar unos segundos en estar lista: se reintenta.
   const intentos = Number(process.env.DB_REINTENTOS || 5);
   let admin;
