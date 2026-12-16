@@ -5,7 +5,44 @@
 import { icon } from '../ui/icons.js';
 import { toast } from '../core/dom.js';
 
-export const escanerDisponible = () => 'BarcodeDetector' in window && Boolean(navigator.mediaDevices?.getUserMedia);
+/**
+ * Basta con tener cámara: si el navegador no trae BarcodeDetector (Safari/iOS, Firefox,
+ * Chrome de escritorio en Windows) se usa el lector ZXing incluido en /vendor.
+ */
+export const escanerDisponible = () => Boolean(navigator.mediaDevices?.getUserMedia);
+
+const FORMATOS = ['qr_code', 'code_128', 'code_39', 'ean_13'];
+let respaldo = null;
+
+/** Carga una sola vez el lector de respaldo (WebAssembly, servido desde la propia app). */
+function cargarRespaldo() {
+  respaldo ??= new Promise((ok, ko) => {
+    const s = document.createElement('script');
+    s.src = '/vendor/barcode-detector.js';
+    s.onload = () => {
+      const lib = window.BarcodeDetectionAPI;
+      if (!lib?.BarcodeDetector) return ko(new Error('Lector no disponible'));
+      lib.prepareZXingModule({
+        overrides: { locateFile: (ruta, prefijo) => (ruta.endsWith('.wasm') ? '/vendor/zxing_reader.wasm' : prefijo + ruta) }
+      });
+      ok(lib.BarcodeDetector);
+    };
+    s.onerror = () => ko(new Error('Lector no disponible'));
+    document.head.append(s);
+  }).catch((e) => { respaldo = null; throw e; });
+  return respaldo;
+}
+
+/** Lector nativo si existe y admite los formatos; si no, el de respaldo. */
+async function crearDetector() {
+  if ('BarcodeDetector' in window) {
+    const soportados = await window.BarcodeDetector.getSupportedFormats().catch(() => []);
+    const formatos = FORMATOS.filter((f) => soportados.includes(f));
+    if (formatos.length) return new window.BarcodeDetector({ formats: formatos });
+  }
+  const Lector = await cargarRespaldo();
+  return new Lector({ formats: FORMATOS });
+}
 
 /** Traduce lo leído a una ruta de TRAMA: ficha de máquina o pedido. */
 export function destinoEscaneo(texto) {
@@ -19,10 +56,13 @@ export function destinoEscaneo(texto) {
 
 export async function escanear({ mensaje = 'Apunta al código del pedido' } = {}) {
   if (!escanerDisponible()) return null;
-  const soportados = await window.BarcodeDetector.getSupportedFormats().catch(() => []);
-  const formatos = ['qr_code', 'code_128', 'code_39', 'ean_13'].filter((f) => soportados.includes(f));
-  if (!formatos.length) { toast('Este dispositivo no puede leer códigos.'); return null; }
-  const detector = new window.BarcodeDetector({ formats: formatos });
+  let detector;
+  try {
+    detector = await crearDetector();
+  } catch {
+    toast('No se pudo cargar el lector de códigos. Revisa tu conexión e inténtalo de nuevo.');
+    return null;
+  }
 
   const modal = document.createElement('div');
   modal.className = 'modal';

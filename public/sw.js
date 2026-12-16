@@ -4,7 +4,7 @@
  *  - Procedimientos: caché con revalidación.
  *  - Pedidos y demás consultas: red primero con respaldo en caché y sello de última actualización.
  */
-const VERSION = 'trama-v5';
+const VERSION = 'trama-v6';
 const SHELL = `${VERSION}-shell`;
 const DATOS = `${VERSION}-datos`;
 const FUENTES = `${VERSION}-fuentes`;
@@ -20,6 +20,7 @@ const ARCHIVOS = [
   '/js/views/acceso.js', '/js/views/inicio.js', '/js/views/pedidos.js', '/js/views/procedimientos.js',
   '/js/views/responsables.js', '/js/views/perfil.js', '/js/views/panel.js', '/js/views/control.js',
   '/js/views/reportes.js', '/js/views/maquinas.js', '/js/ui/qr.js', '/img/tdv-logo.png', '/img/login-costura.jpg',
+  '/vendor/barcode-detector.js', '/vendor/zxing_reader.wasm',
   '/icons/icon.svg', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-512.png'
 ];
 
